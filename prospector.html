@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chennai Education Belt — Bankable-Institution Prospecting Engine</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a1f29;
+    --panel-2: #232a36;
+    --line: #2d3543;
+    --text: #e6e9ef;
+    --muted: #8b94a7;
+    --accent: #ff6a00;       /* ICICI orange */
+    --accent-2: #8b1538;     /* ICICI maroon */
+    --good: #2ecc71;
+    --mid: #f1c40f;
+    --bad: #e74c3c;
+    --link: #5dadec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif; font-size: 14px; line-height: 1.5; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: 0.2px; }
+  header .meta { font-size: 12px; opacity: 0.85; }
+  .stats { display: flex; gap: 24px; font-size: 12px; }
+  .stats .s { text-align: center; }
+  .stats .s strong { display: block; font-size: 18px; font-weight: 700; }
+  nav.tabs {
+    display: flex; gap: 2px; background: var(--panel); padding: 0 16px; border-bottom: 1px solid var(--line);
+    overflow-x: auto; white-space: nowrap;
+  }
+  nav.tabs button {
+    background: transparent; color: var(--muted); border: 0; padding: 14px 18px; cursor: pointer; font-size: 13px;
+    border-bottom: 3px solid transparent; font-weight: 500;
+  }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { padding: 24px; max-width: 1600px; margin: 0 auto; }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  h2 { margin-top: 0; font-size: 18px; font-weight: 600; color: var(--text); }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--line); }
+  .pill.seg-A { background: #4a2a1a; border-color: #7a4520; color: #ffb27a; }
+  .pill.seg-B { background: #1a3a4a; border-color: #2a5a72; color: #80c8e6; }
+  .pill.seg-C { background: #2a4a2a; border-color: #4a7a4a; color: #9ee59e; }
+  .pill.seg-D { background: #4a1a3a; border-color: #7a2a5a; color: #f0a0d0; }
+  .pill.seg-E { background: #3a3a1a; border-color: #6a6a2a; color: #e6e080; }
+  .score-cell { font-weight: 700; text-align: center; padding: 4px 8px; border-radius: 6px; min-width: 42px; display: inline-block; }
+  .score-pursue { background: rgba(46, 204, 113, 0.18); color: #6fe69a; }
+  .score-target { background: rgba(241, 196, 15, 0.18); color: #f4d559; }
+  .score-watch  { background: rgba(231, 76, 60, 0.18); color: #ff8a7a; }
+  .score-defer  { background: rgba(139, 148, 167, 0.18); color: #aab2c1; }
+  /* Filters */
+  .filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+  .filters > div { display: flex; flex-direction: column; gap: 4px; }
+  .filters label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+  .filters input[type=text], .filters select, .filters input[type=number] {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: 13px;
+    min-width: 140px;
+  }
+  .filters .checks { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+  .filters .check { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; user-select: none; background: var(--panel); }
+  .filters .check.on { border-color: var(--accent); background: rgba(255, 106, 0, 0.12); color: #ffb582; }
+  button.action {
+    background: var(--accent); color: white; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  button.action.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+  button.action:hover { filter: brightness(1.1); }
+  /* Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { background: var(--panel-2); padding: 10px 8px; text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); position: sticky; top: 0; cursor: pointer; user-select: none; white-space: nowrap; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+  thead th:hover { color: var(--text); }
+  thead th .arrow { opacity: 0.4; margin-left: 4px; font-size: 10px; }
+  thead th.sort-asc .arrow, thead th.sort-desc .arrow { opacity: 1; color: var(--accent); }
+  tbody td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:hover { background: rgba(255, 106, 0, 0.04); }
+  tbody tr.expanded { background: rgba(255, 106, 0, 0.06); }
+  tbody tr.detail-row { background: var(--panel-2); }
+  tbody tr.detail-row td { padding: 14px 18px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .truthy { color: var(--good); }
+  .falsy { color: var(--muted); }
+  .inst-name { font-weight: 600; color: var(--text); }
+  .inst-group { font-size: 11px; color: var(--muted); }
+  .inst-loc { color: var(--muted); font-size: 11px; }
+  /* Detail panel */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .detail-section h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--accent); }
+  .detail-section ul { margin: 0; padding-left: 16px; }
+  .detail-section li { margin-bottom: 4px; font-size: 12px; }
+  .score-bar { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-bottom: 4px; }
+  .score-bar .lbl { width: 130px; color: var(--muted); }
+  .score-bar .bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .score-bar .fill { height: 100%; background: var(--accent); }
+  .score-bar .pts { width: 56px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  /* Weight sliders */
+  .weight-grid { display: grid; grid-template-columns: 1fr 2fr auto auto; gap: 10px 14px; align-items: center; }
+  .weight-grid label { font-size: 12px; color: var(--text); }
+  .weight-grid input[type=range] { width: 100%; }
+  .weight-grid .pct { font-variant-numeric: tabular-nums; color: var(--muted); width: 36px; text-align: right; font-size: 12px; }
+  .weight-grid .reset { font-size: 11px; color: var(--muted); cursor: pointer; padding: 0 4px; }
+  .weight-sum { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  /* Pitch cards */
+  .pitch-card { border-left: 3px solid var(--accent); padding-left: 14px; margin-bottom: 16px; }
+  .pitch-card h4 { margin: 0 0 4px; color: var(--accent); font-size: 13px; }
+  .pitch-card p { margin: 4px 0; font-size: 13px; color: var(--text); }
+  .pitch-card .opener { color: var(--text); font-style: italic; padding: 8px 10px; background: var(--panel-2); border-radius: 6px; margin: 6px 0; }
+  /* Timeline */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .timeline .step { position: relative; padding: 0 0 18px 0; }
+  .timeline .step::before { content: ""; position: absolute; left: -25px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); }
+  .timeline .step h4 { margin: 0; font-size: 13px; color: var(--accent); }
+  .timeline .step p { margin: 4px 0 0; font-size: 12.5px; color: var(--text); }
+  /* Source list */
+  .sources li { margin-bottom: 8px; font-size: 13px; }
+  .sources li .src-tag { display: inline-block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 10px; color: var(--muted); margin-right: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+  /* Disclaimer banner */
+  .disclaimer {
+    background: rgba(255, 106, 0, 0.08); border: 1px solid rgba(255, 106, 0, 0.35); border-radius: 8px;
+    padding: 12px 16px; font-size: 12.5px; color: #ffc59e; margin-bottom: 18px;
+  }
+  .disclaimer strong { color: #ffd9b9; }
+  /* Responsive */
+  @media (max-width: 720px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .stats { display: none; }
+    main { padding: 14px; }
+  }
+  /* Print */
+  @media print {
+    nav.tabs { display: none; }
+    section.tab { display: block !important; page-break-before: always; }
+    section.tab:first-of-type { page-break-before: avoid; }
+    body { background: white; color: black; }
+    .card { border-color: #ccc; background: white; }
+    thead th { background: #eee; color: #333; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Chennai Education Belt — Bankable-Institution Prospecting Engine</h1>
+    <div class="meta">ICICI Bank · Institutional Banking · Education Vertical</div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="master">Master Prospect List</button>
+  <button data-tab="top50">Top 50 Targets</button>
+  <button data-tab="scoring">Scoring Model</button>
+  <button data-tab="influencer">Influencer Map</button>
+  <button data-tab="pitch">Pitch Library</button>
+  <button data-tab="week4">Week 4 — Branch &amp; RM Allocation</button>
+  <button data-tab="plan">5-Week Execution Plan</button>
+  <button data-tab="sources">Sources &amp; Method</button>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<section class="tab active" id="overview">
+  <div class="disclaimer">
+    <strong>Read this first.</strong> Every student count, occupancy %, and fee figure in this engine is a
+    <em>first-pass estimate</em> derived from approved intake, public NAAC/NIRF/AISHE disclosures, fee-fixation bands,
+    and sector norms. They are for relationship prioritisation only. Validate with NIRF / AISHE / Fee Fixation Committee
+    data and a field call before any credit assessment, sanction proposal, or wallet-share commitment.
+    Decision-maker columns ship pre-populated with publicly-known founders/trustees where applicable; verify the current
+    incumbent (titles change) before formal outreach.
+  </div>
+
+  <div class="card">
+    <h2>What this is</h2>
+    <p>A working prospecting engine — not a college directory. Each institution in the
+    Chennai education belt (Chennai + Chengalpattu + Kanchipuram + Thiruvallur) is scored 0–100 for
+    institutional banking attractiveness using eight weighted factors. The table is filter-, sort-,
+    and search-driven; you can rebalance weights in the <strong>Scoring Model</strong> tab and watch the
+    Top 50 reshuffle live.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Two target layers</h3>
+      <p><strong>Core Chennai:</strong> Chennai district institutions only.<br>
+      <strong>Chennai Education Belt:</strong> Chennai + Chengalpattu + Kanchipuram + Thiruvallur — the
+      operationally relevant universe for lending. Many "Chennai" marquee names (SRM Kattankulathur, VIT Chennai,
+      Saveetha Thandalam, Vel Tech Avadi) are technically in the adjoining districts.</p>
+      <p>Use the district filter on the Master List to switch between the two layers.</p>
+    </div>
+    <div class="card">
+      <h3>Six segment priorities</h3>
+      <ol style="margin: 4px 0; padding-left: 20px;">
+        <li><strong>Medical / dental / nursing / pharmacy / allied health</strong> — capex-heavy, hospital tie-ups, highest fee density</li>
+        <li><strong>Deemed and private universities</strong> — large fee collections, capex, promoter wealth</li>
+        <li><strong>Engineering colleges with strong occupancy</strong> — fee, infra loans, salary accounts</li>
+        <li><strong>Large arts &amp; science colleges</strong> — CASA, fee collection, salary, student accounts</li>
+        <li><strong>Multi-institution school + college groups</strong> — bundled wallet</li>
+        <li><strong>ITI / polytechnic / skilling</strong> — only if scale or govt reimbursement is strong</li>
+      </ol>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:0">Government colleges: salary accounts and student acquisition — rarely the lending lead.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>How to use this file</h3>
+    <ol style="margin: 4px 0; padding-left: 20px;">
+      <li><strong>Master Prospect List</strong> — filter by district, segment, ownership, min score. Click any row to see the factor-by-factor scorecard, recommended product stack, and influencer template for that institution.</li>
+      <li><strong>Top 50 Targets</strong> — auto-generated, score-ranked. Refreshes when you change weights.</li>
+      <li><strong>Scoring Model</strong> — adjust the eight factor weights with sliders. All scores recompute live.</li>
+      <li><strong>Influencer Map</strong> — the 13 person types worth mapping for any institution, with the ICICI product they unlock.</li>
+      <li><strong>Pitch Library</strong> — segment-specific openers. Always lead with banking efficiency, never with a loan ask.</li>
+      <li><strong>Export</strong> — the <em>Download CSV</em> button on the Master List gives you a clean import for your CRM or Excel scorecard.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- MASTER LIST -->
+<section class="tab" id="master">
+  <div class="filters">
+    <div>
+      <label>Search</label>
+      <input type="text" id="searchBox" placeholder="Name, group, location…" />
+    </div>
+    <div>
+      <label>District</label>
+      <div class="checks" id="districtChecks"></div>
+    </div>
+    <div>
+      <label>Segment</label>
+      <div class="checks" id="segmentChecks"></div>
+    </div>
+    <div>
+      <label>Ownership</label>
+      <select id="ownershipFilter">
+        <option value="">All</option>
+        <option value="Private Deemed">Private Deemed</option>
+        <option value="Private University">Private University</option>
+        <option value="Private Self-financing">Private Self-financing</option>
+        <option value="Aided">Aided</option>
+        <option value="Government">Government</option>
+        <option value="Autonomous">Autonomous</option>
+      </select>
+    </div>
+    <div>
+      <label>Min Score</label>
+      <input type="number" id="minScore" value="0" min="0" max="100" />
+    </div>
+    <div>
+      <label>&nbsp;</label>
+      <button class="action secondary" id="clearFilters">Clear filters</button>
+    </div>
+    <div>
+      <label>&nbsp;</label>
+      <button class="action" id="downloadCsv">Download CSV</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="masterTable">
+      <thead>
+        <tr>
+          <th data-sort="score">Score<span class="arrow">▾</span></th>
+          <th data-sort="name">Institution<span class="arrow">▾</span></th>
+          <th data-sort="segment">Seg<span class="arrow">▾</span></th>
+          <th data-sort="district">District<span class="arrow">▾</span></th>
+          <th data-sort="ownership">Ownership<span class="arrow">▾</span></th>
+          <th data-sort="students" class="num">Students<span class="arrow">▾</span></th>
+          <th data-sort="occupancy" class="num">Occ %<span class="arrow">▾</span></th>
+          <th data-sort="avgFee" class="num">Avg fee (₹)<span class="arrow">▾</span></th>
+          <th data-sort="feeFlow" class="num">Est. fee flow (₹ Cr)<span class="arrow">▾</span></th>
+          <th data-sort="accreditation">Accred.<span class="arrow">▾</span></th>
+          <th>Top product angle</th>
+        </tr>
+      </thead>
+      <tbody id="masterBody"></tbody>
+    </table>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin-top:10px"><span id="rowCount"></span> · Click any row to expand scorecard, influencer template, and product stack.</p>
+</section>
+
+<!-- TOP 50 -->
+<section class="tab" id="top50">
+  <div class="card">
+    <h2>Top 50 — score-ranked institutional targets</h2>
+    <p style="margin-top:0;color:var(--muted);font-size:13px">Auto-generated from the Master List using current weights. Re-rank by adjusting weights in the Scoring Model tab.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:48px">Rank</th>
+          <th>Institution</th>
+          <th>Segment</th>
+          <th>District</th>
+          <th class="num">Score</th>
+          <th class="num">Est. fee flow (₹ Cr)</th>
+          <th>Band</th>
+          <th>Lead product</th>
+        </tr>
+      </thead>
+      <tbody id="top50Body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SCORING MODEL -->
+<section class="tab" id="scoring">
+  <div class="card">
+    <h2>Lending attractiveness score (0–100)</h2>
+    <p style="color:var(--muted);font-size:13px">Eight factors. Default weights below match the briefing. Drag any slider to rebalance — all scores in the Master List and Top 50 recompute live.</p>
+    <div class="weight-grid" id="weightGrid"></div>
+    <div class="weight-sum" id="weightSum"></div>
+    <div style="margin-top:14px"><button class="action secondary" id="resetWeights">Reset to default weights</button></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>How each factor is computed</h3>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+        <li><strong>Student strength</strong> — banded by total enrolment (under 500 → 10k+).</li>
+        <li><strong>Fee level</strong> — banded by average annual fee per student.</li>
+        <li><strong>Occupancy / admissions strength</strong> — % of approved intake filled.</li>
+        <li><strong>Promoter / group strength</strong> — single college vs multi-institution trust vs marquee group.</li>
+        <li><strong>Asset ownership / collateral</strong> — owned campus + footprint as collateral proxy.</li>
+        <li><strong>Regulatory quality</strong> — NAAC grade, NBA, NIRF rank, autonomous/deemed status.</li>
+        <li><strong>Existing banking wallet</strong> — fee flow + payroll + vendor + capex composite.</li>
+        <li><strong>Cross-sell potential</strong> — hostel + hospital + multi-campus + school feeder.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Action bands</h3>
+      <div style="margin-bottom:10px"><span class="score-cell score-pursue">80+</span> &nbsp; <strong>Pursue immediately</strong> for institutional lending + full banking wallet.</div>
+      <div style="margin-bottom:10px"><span class="score-cell score-target">60–79</span> &nbsp; <strong>Open the relationship</strong> via CA, fee collection, salary accounts, education loans — then lending.</div>
+      <div style="margin-bottom:10px"><span class="score-cell score-watch">40–59</span> &nbsp; <strong>Transaction banking only</strong> unless collateral is strong.</div>
+      <div><span class="score-cell score-defer">&lt;40</span> &nbsp; <strong>Deprioritise.</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- INFLUENCER MAP -->
+<section class="tab" id="influencer">
+  <div class="card">
+    <h2>The 13 influencers worth mapping for every institution</h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:0">For a college, the real influencer is rarely just the principal. The decision to move banking, take a term loan, or shift fee collection sits with a different person depending on the product.</p>
+    <div class="grid-2" id="influencerGrid"></div>
+  </div>
+
+  <div class="card">
+    <h3>Best entry routes for ICICI</h3>
+    <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.8">
+      <li><strong>Fee collection solution</strong> — POS, online gateway, fee portal. Hits the Accounts Head + Admissions Head. Lowest friction.</li>
+      <li><strong>Salary accounts</strong> — opens the door via HR Head + Principal. Big institutions = 200–2000 zero-balance corporate salary accounts.</li>
+      <li><strong>Current account + vendor payments</strong> — Finance Controller / CFO. The CASA anchor.</li>
+      <li><strong>POS / payment gateway</strong> — fee + hostel + canteen + bookstore. Multiple MIDs.</li>
+      <li><strong>Education loan desk on campus</strong> — placement head + admissions head. Pure customer acquisition; institution loses nothing.</li>
+      <li><strong>Capex / working capital lending</strong> — only after the operating relationship is live. Chairman + CFO + auditor.</li>
+      <li><strong>Promoter wealth, succession, family office</strong> — last and highest-value layer. Trustee family.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- PITCH LIBRARY -->
+<section class="tab" id="pitch">
+  <div class="card">
+    <h2>Pitches by segment — lead with efficiency, never the loan</h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:0">First meeting is never about credit. Open with a banking-efficiency angle that benefits the institution operationally; uncover lending through subsequent conversations.</p>
+  </div>
+  <div id="pitchContent"></div>
+</section>
+
+<!-- WEEK 4: BRANCH & RM ALLOCATION -->
+<section class="tab" id="week4">
+  <div class="card">
+    <h2>Week 4 — Branch &amp; RM allocation for the locked top 50</h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:0">Each top-50 target is mapped to (a) the nearest ICICI branch cluster, (b) the suggested ICICI circle, (c) the lead RM type, (d) the first product to lead with, and (e) a 90-day product rollout sequence. Refresh by changing weights in the Scoring Model tab.</p>
+    <div class="grid-3" id="week4Stats" style="margin-bottom:14px"></div>
+  </div>
+
+  <div class="card">
+    <h3>RM cover model</h3>
+    <div class="grid-2">
+      <div>
+        <p style="font-size:13px;margin:0 0 6px"><strong>Score 80+ · Lead RM type:</strong> <span style="color:var(--accent)">Circle Head + IBG-Education RM</span> (joint cover). Promoter wealth desk (PB-RM) shadow.</p>
+        <p style="font-size:13px;margin:0 0 6px"><strong>Score 60–79 · Lead RM type:</strong> <span style="color:var(--accent)">IBG-Education RM</span> primary, branch SM secondary.</p>
+        <p style="font-size:13px;margin:0 0 6px"><strong>Score 40–59 · Lead RM type:</strong> <span style="color:var(--accent)">Branch SM / RM-SME</span>, transaction banking only.</p>
+        <p style="font-size:13px;margin:0"><strong>Below 40:</strong> Tag and revisit next cycle.</p>
+      </div>
+      <div>
+        <p style="font-size:13px;margin:0 0 6px"><strong>90-day rollout sequence (default):</strong></p>
+        <ol style="margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>Day 1–15 — Fee-collection / payment gateway demo, salary book audit, education-loan campus desk setup.</li>
+          <li>Day 16–45 — Open current account + payroll mandate; onboard top 5 vendors for payments.</li>
+          <li>Day 46–90 — CFO meeting #2: capex / working-capital opportunity scoped. Promoter wealth scoped if score 80+.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:42px">#</th>
+          <th>Institution</th>
+          <th>Seg</th>
+          <th>Score</th>
+          <th>Branch cluster</th>
+          <th>Suggested branch</th>
+          <th>Circle</th>
+          <th>Lead RM type</th>
+          <th>First product</th>
+          <th>Est. fee flow (₹ Cr)</th>
+        </tr>
+      </thead>
+      <tbody id="week4Body"></tbody>
+    </table>
+  </div>
+  <p style="font-size:11.5px;color:var(--muted);margin-top:10px">Branch suggestions are based on locality — verify against current ICICI branch directory; map to nearest active branch / off-site cover if the named branch is unavailable. RM type is a coverage suggestion, not an org-chart instruction.</p>
+</section>
+
+<!-- EXECUTION PLAN -->
+<section class="tab" id="plan">
+  <div class="card">
+    <h2>5-week execution plan</h2>
+    <div class="timeline" id="timeline"></div>
+  </div>
+  <div class="card">
+    <h3>Deliverables checkpoint</h3>
+    <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+      <li><strong>End of week 2:</strong> Master list with student count, intake, fee estimate, NAAC/NIRF status for every institution.</li>
+      <li><strong>End of week 3:</strong> Promoter / trust / influencer mapping completed for the top 100. Banking incumbent identified for top 50.</li>
+      <li><strong>End of week 4:</strong> Top 50 target list locked, scorecards signed off, branch and circle allocation done.</li>
+      <li><strong>Week 5 onward:</strong> Outreach launches with fee-collection / salary-account pitch. Lending conversations follow once operating account is opened.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section class="tab" id="sources">
+  <div class="card">
+    <h2>Source hierarchy — build your master list from these, in order</h2>
+    <ul class="sources" id="sourcesList"></ul>
+  </div>
+  <div class="card">
+    <h3>Estimating student count — preferred order</h3>
+    <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+      <li>NIRF submitted data, where available.</li>
+      <li>AISHE institution-level data.</li>
+      <li>Approved intake × course duration × estimated occupancy.</li>
+      <li>Website annual reports / mandatory disclosures.</li>
+      <li>NAAC SSR reports.</li>
+      <li>Field call to admissions office.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Estimating average fee — preferred order</h3>
+    <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+      <li>Fee Fixation Committee / official counselling fee.</li>
+      <li>College website fee disclosure.</li>
+      <li>Admission brochure.</li>
+      <li>TNEA / medical counselling documents.</li>
+      <li>Parent / student counselling portals — secondary validation only.</li>
+    </ol>
+    <p style="margin-top:10px;font-size:13px"><strong>Fee flow formula:</strong> Total students × Average annual fee = Estimated annual fee collection.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* =================================================================
+   DATA — Chennai Education Belt institutions
+   All numbers are FIRST-PASS ESTIMATES for prospecting prioritisation.
+   ================================================================= */
+
+const INSTITUTIONS = [
+  // ===== SEGMENT A: Private/Deemed Universities =====
+  { id:1, name:"SRM Institute of Science and Technology", group:"SRM Group (Pachamuthu family)", segment:"A", category:"Deemed University · Multi-stream", district:"Chengalpattu", location:"Kattankulathur",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:13000, students:52000, occupancy:92, avgFee:250000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:true, naac:"A++", nirf:22, autonomous:true, groupStrength:"marquee", campusSize:"very-large",
+    website:"srmist.edu.in",
+    productAngle:"Fee gateway + payroll + term loan for next-phase capex",
+    notes:"Multi-campus (Kattankulathur, Ramapuram, Vadapalani, Tiruchirappalli, Amaravati, Sonepat). Hospital, dental, multiple schools under group." },
+  { id:2, name:"Saveetha Institute of Medical and Technical Sciences (SIMATS)", group:"Saveetha Group", segment:"A", category:"Deemed University · Medical anchor", district:"Thiruvallur", location:"Thandalam / Velappanchavadi",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:6500, students:18000, occupancy:95, avgFee:500000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:true, naac:"A++", nirf:38, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"saveetha.com",
+    productAngle:"Equipment finance + hospital capex + fee escrow",
+    notes:"Saveetha Medical, Dental, Engineering, Nursing, Physiotherapy, College of Allied Health Sciences. Saveetha Dental is among the largest globally." },
+  { id:3, name:"Sathyabama Institute of Science and Technology", group:"Sathyabama Group", segment:"A", category:"Deemed University · Engineering anchor", district:"Chennai", location:"Jeppiaar Nagar, Rajiv Gandhi Salai (OMR)",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:5500, students:14000, occupancy:88, avgFee:170000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A++", nirf:53, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"sathyabama.ac.in",
+    productAngle:"Fee collection + salary + research grant disbursal",
+    notes:"Jeppiaar Trust group. Sister campuses include Jeppiaar Engineering, Jeppiaar Institute, Jeppiaar SRR." },
+  { id:4, name:"Hindustan Institute of Technology and Science", group:"KCG Verghese Group", segment:"A", category:"Deemed University · Engineering/Architecture", district:"Chengalpattu", location:"Padur, OMR",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:3800, students:10500, occupancy:85, avgFee:220000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:101, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"hindustanuniv.ac.in",
+    productAngle:"Capex term loan + payroll + payment gateway",
+    notes:"Aeronautical engineering anchor. Hindustan College of Engineering & Arts and Science sister institutions." },
+  { id:5, name:"Vels Institute of Science, Technology and Advanced Studies", group:"Vels / VISTAS", segment:"A", category:"Deemed University · Multi-stream", district:"Chennai", location:"Pallavaram",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:6000, students:14500, occupancy:80, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A++", nirf:151, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"velsuniv.ac.in",
+    productAngle:"Fee gateway + film & marine vertical financing",
+    notes:"Pharmacy, law, fisheries, marine, hotel mgmt. Promoter linked to Tamil film/business interests." },
+  { id:6, name:"Vel Tech Rangarajan Dr. Sagunthala R&D Institute", group:"Vel Tech Group (Rangarajan family)", segment:"A", category:"Deemed University · Engineering", district:"Thiruvallur", location:"Avadi",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:3500, students:9000, occupancy:82, avgFee:200000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A++", nirf:65, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"veltech.edu.in",
+    productAngle:"R&D grant disbursal + lab equipment finance + payroll",
+    notes:"Vel Tech High Tech, Vel Tech Multi Tech engineering colleges under same group." },
+  { id:7, name:"Dr. M.G.R. Educational and Research Institute", group:"Dr. M.G.R. Group", segment:"A", category:"Deemed University · Multi-stream", district:"Chennai", location:"Maduravoyal",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:4200, students:10000, occupancy:78, avgFee:160000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"drmgrdu.ac.in",
+    productAngle:"Fee collection + salary + LAP against campus land",
+    notes:"Engineering, dental, faculty of basic sciences. Founded by Dr. AC Shanmugam." },
+  { id:8, name:"Sri Ramachandra Institute of Higher Education and Research", group:"Sri Ramachandra Educational and Health Trust (NPV Ramasamy Udayar family)", segment:"A", category:"Deemed University · Medical-anchored", district:"Chennai", location:"Porur",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:3500, students:8500, occupancy:96, avgFee:600000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A++", nirf:42, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"sriramachandra.edu.in",
+    productAngle:"Hospital working capital + medical equipment + fee escrow",
+    notes:"Premier multispecialty hospital attached. One of TN's strongest brand-value deemed medical universities." },
+  { id:9, name:"Meenakshi Academy of Higher Education and Research (MAHER)", group:"Meenakshi Group (Sethuraman family)", segment:"A", category:"Deemed University · Medical/Engg", district:"Chennai", location:"West K.K. Nagar",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:3000, students:7500, occupancy:85, avgFee:380000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    website:"maher.ac.in",
+    productAngle:"Medical college capex + hospital + payroll",
+    notes:"Meenakshi Medical College & Hospital (Enathur, Kanchipuram) under same group." },
+  { id:10, name:"Bharath Institute of Higher Education and Research (BIHER)", group:"Bharath / Sri Lakshmi Ammal Educational Trust", segment:"A", category:"Deemed University · Multi-stream", district:"Chennai", location:"Selaiyur",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:4500, students:11000, occupancy:75, avgFee:170000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"bharathuniv.ac.in",
+    productAngle:"Term loan for hostel expansion + fee gateway",
+    notes:"Sree Balaji Medical College, Sree Balaji Dental, Bharath Engineering campuses." },
+  { id:11, name:"B.S. Abdur Rahman Crescent Institute of Science and Technology", group:"Crescent / B.S. Abdur Rahman Trust", segment:"A", category:"Deemed University · Engineering/Mgmt", district:"Chennai", location:"Vandalur, GST Road",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:3200, students:7800, occupancy:78, avgFee:190000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"crescent.education",
+    productAngle:"Fee gateway + salary + Islamic-banking-aware promoter relationship",
+    notes:"Founded by industrialist B.S. Abdur Rahman. Strong arts, architecture, polymer technology." },
+  { id:12, name:"VIT Chennai", group:"VIT Group (G. Viswanathan family)", segment:"A", category:"Private University · Engineering", district:"Chengalpattu", location:"Kelambakkam, Vandalur-Kelambakkam Road",
+    ownership:"Private University", affiliation:"VIT Act, TN State Private University", intake:5000, students:12000, occupancy:96, avgFee:220000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:11, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"chennai.vit.ac.in",
+    productAngle:"Group-level treasury + corporate banking + capex",
+    notes:"Promoter and group cash management often handled centrally at VIT Vellore — co-ordinate accordingly." },
+  { id:13, name:"Chettinad Academy of Research and Education (CARE)", group:"Chettinad Group (MAC AC Muthiah / AMM family)", segment:"A", category:"Deemed University · Medical anchor", district:"Chengalpattu", location:"Kelambakkam",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:2500, students:6500, occupancy:90, avgFee:550000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"care.ac.in",
+    productAngle:"Hospital + medical college equipment finance + promoter wealth",
+    notes:"Part of Chettinad Health City. Major industrial promoter group — succession & wealth banking angles." },
+  { id:14, name:"Academy of Maritime Education and Training (AMET University)", group:"AMET / Ramesh Babu family", segment:"A", category:"Private University · Marine", district:"Chengalpattu", location:"Kanathur, ECR",
+    ownership:"Private University", affiliation:"TN State Private University", intake:1500, students:3500, occupancy:75, avgFee:280000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    website:"ametuniv.ac.in",
+    productAngle:"Niche maritime — promoter wealth + fee collection",
+    notes:"Marine engineering, nautical science. Smaller scale than the engineering deemeds." },
+  { id:15, name:"Tamil Nadu Dr. Ambedkar Law University", group:"Government of Tamil Nadu", segment:"A", category:"State University · Law", district:"Chennai", location:"Perungudi",
+    ownership:"Government", affiliation:"State Act", intake:1200, students:3500, occupancy:95, avgFee:35000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    website:"tndalu.ac.in",
+    productAngle:"Salary accounts + student accounts + alumni banking",
+    notes:"Affiliates SOEL and 6 govt law colleges — fee flow institution-level low, salary book matters." },
+  { id:16, name:"Sai University", group:"Sai Group of Institutions", segment:"A", category:"Private University · Liberal Arts/Engineering", district:"Chengalpattu", location:"Paiyanur, ECR",
+    ownership:"Private University", affiliation:"TN State Private University", intake:1200, students:2200, occupancy:60, avgFee:450000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:null, nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    website:"saiuniversity.edu.in",
+    productAngle:"Promoter-anchored wealth + greenfield capex finance",
+    notes:"Newer entrant, premium liberal-arts positioning. High fee, modest scale." },
+  { id:17, name:"Karpaga Vinayaga Institute of Medical Sciences and Research Centre", group:"Karpaga Vinayaga Educational Trust (Annamalai family)", segment:"A", category:"Deemed University Aspirant · Medical", district:"Chengalpattu", location:"Maduranthagam / Chinna Kolambakkam",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:2000, students:5000, occupancy:80, avgFee:600000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"kvims.ac.in",
+    productAngle:"Hospital equipment + medical fee escrow + capex",
+    notes:"GKM Group also runs engineering, dental, nursing." },
+
+  // ===== SEGMENT B: Engineering colleges (private self-financing & autonomous) =====
+  { id:20, name:"SSN College of Engineering", group:"Sivasubramaniya Nadar Trust (Shiv Nadar)", segment:"B", category:"Engineering · Autonomous", district:"Chengalpattu", location:"Kalavakkam, OMR",
+    ownership:"Autonomous", affiliation:"Anna University", intake:2400, students:6500, occupancy:99, avgFee:200000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:67, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"ssn.edu.in",
+    productAngle:"Promoter wealth (HCL/Shiv Nadar) + capex + payment gateway",
+    notes:"Premier brand. Promoter is among India's wealthiest — wealth/family-office angle is the prize." },
+  { id:21, name:"Rajalakshmi Engineering College (REC)", group:"Rajalakshmi Group (Thangam family)", segment:"B", category:"Engineering · Autonomous", district:"Thiruvallur", location:"Thandalam",
+    ownership:"Autonomous", affiliation:"Anna University", intake:2600, students:7800, occupancy:95, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:101, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"rajalakshmi.org",
+    productAngle:"Fee gateway + capex + salary book (2k+ employees across group)",
+    notes:"Rajalakshmi Institute of Tech, Rajalakshmi School of Business, Rajalakshmi Vidyodaya School under same group." },
+  { id:22, name:"Sri Sairam Engineering College", group:"Sairam Trust (Leo Muthu family)", segment:"B", category:"Engineering · Autonomous", district:"Chengalpattu", location:"West Tambaram",
+    ownership:"Autonomous", affiliation:"Anna University", intake:2200, students:7000, occupancy:96, avgFee:135000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"sairam.edu.in",
+    productAngle:"Group-level cash mgmt + fee gateway + LAP/term loan",
+    notes:"Sairam Institute of Tech, Sairam Polytechnic, Sairam Siksha Bharati schools — major multi-institution trust." },
+  { id:23, name:"St. Joseph's College of Engineering", group:"St. Joseph's Group", segment:"B", category:"Engineering · Autonomous", district:"Chennai", location:"Old Mahabalipuram Road (OMR), Chennai",
+    ownership:"Autonomous", affiliation:"Anna University", intake:2400, students:7500, occupancy:94, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"stjosephs.ac.in",
+    productAngle:"Multi-college cash sweep + salary + payroll",
+    notes:"St. Joseph's Institute of Technology (also OMR) and St. Joseph's College of Engineering Trichy under same family." },
+  { id:24, name:"Panimalar Engineering College", group:"Panimalar / Jaisakthi Educational Trust", segment:"B", category:"Engineering · Autonomous", district:"Thiruvallur", location:"Poonamallee / Bangalore Trunk Road",
+    ownership:"Autonomous", affiliation:"Anna University", intake:2400, students:7500, occupancy:96, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"panimalar.ac.in",
+    productAngle:"Multi-college payroll + fee gateway + group lending",
+    notes:"Panimalar Institute of Technology, Panimalar Medical College & Hospital — same trust." },
+  { id:25, name:"Velammal Engineering College", group:"Velammal Educational Trust (M.V. Muthuramalingam family)", segment:"B", category:"Engineering · Autonomous", district:"Chennai", location:"Surapet, Ambattur-Red Hills Road",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1800, students:5500, occupancy:92, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"velammal.edu.in",
+    productAngle:"Group-level — schools + engineering + medical campus",
+    notes:"Velammal schools across TN. Velammal Medical College Madurai under same group." },
+  { id:26, name:"Chennai Institute of Technology (CIT)", group:"CIT (Kalavai Sundaram family)", segment:"B", category:"Engineering · Autonomous", district:"Chennai", location:"Sarathy Nagar, Kundrathur",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1800, students:5400, occupancy:93, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    website:"citchennai.edu.in",
+    productAngle:"Fee gateway + payroll + LAP",
+    notes:"Strong placement story; rising brand in last 5 years." },
+  { id:27, name:"Easwari Engineering College", group:"SRM Group (Pachamuthu)", segment:"B", category:"Engineering · Autonomous", district:"Chennai", location:"Ramapuram, Bharathi Salai",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1500, students:4800, occupancy:90, avgFee:150000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"mid",
+    website:"eec.srmrmp.edu.in",
+    productAngle:"Roll up to SRM group treasury — fee + salary",
+    notes:"Under SRM umbrella; institutional decisioning may sit at group level." },
+  { id:28, name:"SRM Valliammai Engineering College", group:"SRM Group", segment:"B", category:"Engineering · Autonomous", district:"Chengalpattu", location:"Kattankulathur",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1400, students:4000, occupancy:85, avgFee:150000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"mid",
+    website:"srmvalliammai.ac.in",
+    productAngle:"Group-level sweep with SRM",
+    notes:"Adjacent to SRM Kattankulathur main campus." },
+  { id:29, name:"Sri Venkateswara College of Engineering (SVCE)", group:"Sri Venkateswara Educational and Health Trust", segment:"B", category:"Engineering · Autonomous", district:"Kanchipuram", location:"Pennalur, Sriperumbudur",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1100, students:3500, occupancy:96, avgFee:160000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:151, autonomous:true, groupStrength:"large", campusSize:"mid",
+    website:"svce.ac.in",
+    productAngle:"Premium brand · placement-led student banking + capex",
+    notes:"Strong brand; Sri Krishna group trustee linkage." },
+  { id:30, name:"Saveetha Engineering College", group:"Saveetha Group", segment:"B", category:"Engineering · Autonomous", district:"Thiruvallur", location:"Thandalam",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1800, students:5400, occupancy:88, avgFee:160000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"saveetha.ac.in",
+    productAngle:"Roll up to SIMATS group banking",
+    notes:"Saveetha group institutional decision-making centralised." },
+  { id:31, name:"R.M.K. Engineering College", group:"RMK / RMD Group (RS Munirathinam family)", segment:"B", category:"Engineering · Autonomous", district:"Thiruvallur", location:"Kavaraipettai, Gummidipoondi",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1500, students:4500, occupancy:90, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"rmkec.ac.in",
+    productAngle:"Multi-college sweep · construction-promoter wealth angle",
+    notes:"R.M.D. Engineering, R.M.K. College of Engg & Tech same group. Promoter linked to construction." },
+  { id:32, name:"R.M.D. Engineering College", group:"RMK / RMD Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Kavaraipettai",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1200, students:3600, occupancy:88, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to RMK group" },
+  { id:33, name:"Sri Sairam Institute of Technology", group:"Sairam Trust", segment:"B", category:"Engineering", district:"Chennai", location:"West Tambaram, Sai Leo Nagar",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1500, students:4500, occupancy:90, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Sairam group" },
+  { id:34, name:"Vel Tech High Tech Dr. Rangarajan Dr. Sakunthala Engineering College", group:"Vel Tech Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Avadi",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:1500, students:4000, occupancy:78, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Vel Tech group" },
+  { id:35, name:"Vel Tech Multi Tech Dr. Rangarajan Dr. Sakunthala Engineering College", group:"Vel Tech Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Avadi",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:1200, students:3500, occupancy:75, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Vel Tech group" },
+  { id:36, name:"KCG College of Technology", group:"KCG Verghese Group", segment:"B", category:"Engineering · Autonomous", district:"Chennai", location:"Karapakkam, OMR",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1200, students:3800, occupancy:85, avgFee:150000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Hindustan Group level treasury",
+    notes:"Same family as Hindustan Group; co-ordinate with HITS account." },
+  { id:37, name:"Loyola-ICAM College of Engineering and Technology (LICET)", group:"Society of Jesus (Madurai Province) · ICAM France partnership", segment:"B", category:"Engineering · Autonomous", district:"Chennai", location:"Nungambakkam, Loyola Campus",
+    ownership:"Aided/Autonomous", affiliation:"Anna University", intake:540, students:1800, occupancy:99, avgFee:175000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Roll up to Loyola Society — Loyola College, Loyola Inst. of Business",
+    notes:"Society banking covers Loyola College of Arts, LIBA, LICET, schools." },
+  { id:38, name:"Jerusalem College of Engineering", group:"Jerusalem Trust", segment:"B", category:"Engineering", district:"Chennai", location:"Pallikaranai",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1100, students:3400, occupancy:82, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway + salary + LAP" },
+  { id:39, name:"Meenakshi Sundararajan Engineering College", group:"Meenakshi Group", segment:"B", category:"Engineering", district:"Chennai", location:"Kodambakkam",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:660, students:2000, occupancy:85, avgFee:140000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to MAHER group" },
+  { id:40, name:"S.A. Engineering College", group:"S.A. Educational Trust", segment:"B", category:"Engineering · Autonomous", district:"Thiruvallur", location:"Thiruverkadu",
+    ownership:"Autonomous", affiliation:"Anna University", intake:1200, students:3800, occupancy:88, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway + payroll" },
+  { id:41, name:"Misrimal Navajee Munoth Jain Engineering College (MNM Jain)", group:"Mahaveer Jain Educational Trust", segment:"B", category:"Engineering", district:"Chennai", location:"Thoraipakkam",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2800, occupancy:78, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Trust banking — Jain community wealth angle",
+    notes:"Strong Jain trustee network. Trustee-family wealth angle." },
+  { id:42, name:"Tagore Engineering College", group:"Madha Group / Tagore Trust", segment:"B", category:"Engineering", district:"Chennai", location:"Rathinamangalam",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2400, occupancy:72, avgFee:120000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Multi-college roll up" },
+  { id:43, name:"Anand Institute of Higher Technology", group:"Anand Institute Trust", segment:"B", category:"Engineering", district:"Chengalpattu", location:"Kazhipattur, OMR",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:700, students:2000, occupancy:75, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway + salary" },
+  { id:44, name:"Prathyusha Engineering College", group:"Prathyusha Trust", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Aranvoyalkuppam, Tiruvallur",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:1000, students:2800, occupancy:75, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway + payroll" },
+  { id:45, name:"Aalim Muhammed Salegh College of Engineering", group:"Aalim Muhammed Salegh Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Avadi, IAF Road",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2600, occupancy:72, avgFee:120000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Community-trust banking angle" },
+  { id:46, name:"Madha Engineering College", group:"Madha Group", segment:"B", category:"Engineering", district:"Chennai", location:"Kundrathur",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:600, students:1500, occupancy:65, avgFee:110000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"B+", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Lower priority · transaction only" },
+  { id:47, name:"Sri Krishna College of Engineering, Panapakkam", group:"Sri Krishna Educational Trust", segment:"B", category:"Engineering", district:"Kanchipuram", location:"Panapakkam, Sriperumbudur",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:600, students:1800, occupancy:72, avgFee:110000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway" },
+  { id:48, name:"Dhanalakshmi Srinivasan College of Engineering and Technology", group:"Dhanalakshmi Srinivasan Group", segment:"B", category:"Engineering", district:"Chengalpattu", location:"Mamallapuram (ECR)",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:1100, students:3300, occupancy:80, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to DS group (Perambalur, Trichy campuses)",
+    notes:"Large multi-state group; group-level banking decision." },
+  { id:49, name:"Velammal Institute of Technology", group:"Velammal Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Panchetti, Gummidipoondi",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2700, occupancy:80, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Velammal group" },
+  { id:50, name:"Panimalar Institute of Technology", group:"Panimalar Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Varadharajapuram, Poonamallee",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:1500, students:4500, occupancy:90, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Panimalar group" },
+
+  // ===== SEGMENT C: Arts & Science / Commerce (high-brand) =====
+  { id:60, name:"Loyola College", group:"Society of Jesus (Madurai Province) · Loyola Society", segment:"C", category:"Arts & Science · Autonomous", district:"Chennai", location:"Nungambakkam",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:3000, students:9500, occupancy:99, avgFee:60000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A++", nirf:9, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    website:"loyolacollege.edu",
+    productAngle:"Society-level banking + alumni wealth + student accounts",
+    notes:"Society also runs LICET, LIBA, schools. Alumni network among Chennai's strongest." },
+  { id:61, name:"Madras Christian College (MCC)", group:"MCC / Church of South India", segment:"C", category:"Arts & Science · Autonomous", district:"Chengalpattu", location:"Tambaram East",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:2800, students:9000, occupancy:98, avgFee:55000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A++", nirf:34, autonomous:true, groupStrength:"marquee", campusSize:"very-large",
+    website:"mcc.edu.in",
+    productAngle:"Society banking + alumni network + heritage real-estate angle",
+    notes:"365-acre campus, oldest college in Chennai region. Real-estate value enormous." },
+  { id:62, name:"Stella Maris College", group:"Society of the Franciscan Missionaries of Mary", segment:"C", category:"Arts & Science (Women) · Autonomous", district:"Chennai", location:"Cathedral Road",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1800, students:6000, occupancy:99, avgFee:60000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A++", nirf:50, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Premium alumni + fee + salary",
+    notes:"Among Chennai's top women's colleges." },
+  { id:63, name:"Women's Christian College (WCC)", group:"Church of South India", segment:"C", category:"Arts & Science (Women) · Autonomous", district:"Chennai", location:"Nungambakkam, College Road",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1500, students:4500, occupancy:99, avgFee:55000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:101, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Fee + salary + alumni banking" },
+  { id:64, name:"Ethiraj College for Women", group:"Ethiraj Trust", segment:"C", category:"Arts & Science (Women) · Autonomous", district:"Chennai", location:"Egmore",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:2200, students:7500, occupancy:98, avgFee:50000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Large student base · fee gateway + student accounts" },
+  { id:65, name:"D.G. Vaishnav College", group:"Dwaraka Doss Goverdhan Doss Vaishnav Trust", segment:"C", category:"Arts & Science · Autonomous", district:"Chennai", location:"Arumbakkam",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:2500, students:8000, occupancy:98, avgFee:45000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Large CASA · fee + salary + commerce-grad student accounts" },
+  { id:66, name:"MOP Vaishnav College for Women", group:"DG Vaishnav Trust", segment:"C", category:"Arts & Science (Women) · Autonomous", district:"Chennai", location:"Nungambakkam",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1200, students:4000, occupancy:98, avgFee:55000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Premium fee + alumni" },
+  { id:67, name:"Guru Nanak College", group:"Guru Nanak Educational Society", segment:"C", category:"Arts & Science · Autonomous", district:"Chennai", location:"Velachery",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1800, students:6000, occupancy:96, avgFee:45000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Society banking + Sikh community wealth angle" },
+  { id:68, name:"The New College", group:"Muslim Educational Association of Southern India (MEASI)", segment:"C", category:"Arts & Science · Autonomous", district:"Chennai", location:"Royapettah",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:3000, students:9000, occupancy:97, avgFee:40000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"MEASI Society banking + multiple-institution roll up",
+    notes:"MEASI also runs Institute of Management, Academy of Architecture." },
+  { id:69, name:"Presidency College", group:"Government of Tamil Nadu", segment:"C", category:"Arts & Science · Government", district:"Chennai", location:"Kamarajar Salai, Marina",
+    ownership:"Government", affiliation:"University of Madras", intake:2400, students:7500, occupancy:95, avgFee:5000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Salary accounts + student accounts only (govt funded)" },
+  { id:70, name:"Pachaiyappa's College", group:"Pachaiyappa's Trust", segment:"C", category:"Arts & Science · Aided", district:"Chennai", location:"Chetpet",
+    ownership:"Aided", affiliation:"University of Madras", intake:2400, students:7500, occupancy:92, avgFee:8000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Heritage trust banking · trust corpus mgmt + salary",
+    notes:"Trust runs multiple schools and colleges across TN — corpus management opportunity." },
+  { id:71, name:"Queen Mary's College", group:"Government of Tamil Nadu", segment:"C", category:"Arts & Science (Women) · Government", district:"Chennai", location:"Kamarajar Salai, Mylapore",
+    ownership:"Government", affiliation:"University of Madras", intake:1500, students:4500, occupancy:90, avgFee:5000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary + student accounts only" },
+  { id:72, name:"Justice Basheer Ahmed Sayeed College for Women (SIET)", group:"Southern India Education Trust", segment:"C", category:"Arts & Science (Women) · Autonomous", district:"Chennai", location:"Teynampet",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1500, students:5000, occupancy:96, avgFee:50000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Trust banking + alumni" },
+  { id:73, name:"Patrician College of Arts and Science", group:"Patrician Trust", segment:"C", category:"Arts & Science · Self-financing", district:"Chennai", location:"Adyar",
+    ownership:"Private Self-financing", affiliation:"University of Madras", intake:1500, students:4500, occupancy:95, avgFee:55000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway + salary" },
+  { id:74, name:"Shasun Jain College for Women", group:"Shasun Jain Trust", segment:"C", category:"Arts & Science (Women)", district:"Chennai", location:"T. Nagar",
+    ownership:"Aided/Self-financing", affiliation:"University of Madras", intake:1500, students:4500, occupancy:95, avgFee:50000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Jain trust banking · wealth + fee" },
+  { id:75, name:"SDNB Vaishnav College for Women", group:"SDNB Vaishnav Trust", segment:"C", category:"Arts & Science (Women)", district:"Chennai", location:"Chrompet",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1500, students:4800, occupancy:95, avgFee:45000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Trust banking · fee gateway" },
+  { id:76, name:"Quaid-E-Milleth Government College for Women", group:"Government of Tamil Nadu", segment:"C", category:"Arts & Science (Women) · Government", district:"Chennai", location:"Anna Salai, Medavakkam",
+    ownership:"Government", affiliation:"University of Madras", intake:1500, students:4500, occupancy:92, avgFee:5000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary + student accounts" },
+  { id:77, name:"A.M. Jain College", group:"A.M. Jain Trust", segment:"C", category:"Arts & Science", district:"Chennai", location:"Meenambakkam",
+    ownership:"Aided/Self-financing", affiliation:"University of Madras", intake:2400, students:7500, occupancy:90, avgFee:35000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Trust banking · fee gateway" },
+  { id:78, name:"DRBCCC Hindu College", group:"Damal Ramaswamy Brahmin Charity Trust", segment:"C", category:"Arts & Science", district:"Thiruvallur", location:"Pattabiram",
+    ownership:"Aided/Self-financing", affiliation:"University of Madras", intake:1500, students:4500, occupancy:88, avgFee:30000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Trust corpus + salary" },
+  { id:79, name:"Anna Adarsh College for Women", group:"Anna Adarsh Trust", segment:"C", category:"Arts & Science (Women)", district:"Chennai", location:"Anna Nagar",
+    ownership:"Aided/Self-financing", affiliation:"University of Madras", intake:1200, students:3800, occupancy:95, avgFee:40000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee + salary" },
+
+  // ===== SEGMENT D: Medical / Dental / Nursing / Pharmacy / Allied Health =====
+  { id:90, name:"Madras Medical College", group:"Government of Tamil Nadu / DME", segment:"D", category:"Government Medical College + RGGGH", district:"Chennai", location:"Park Town",
+    ownership:"Government", affiliation:"TN Dr. MGR Medical University", intake:250, students:1500, occupancy:100, avgFee:15000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Salary accounts (faculty + resident docs) + supplier payments only" },
+  { id:91, name:"Stanley Medical College", group:"Government of Tamil Nadu / DME", segment:"D", category:"Government Medical College", district:"Chennai", location:"Royapuram",
+    ownership:"Government", affiliation:"TN Dr. MGR Medical University", intake:250, students:1500, occupancy:100, avgFee:15000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Salary + supplier" },
+  { id:92, name:"ESIC Medical College & PGIMSR", group:"Employees' State Insurance Corporation (Central)", segment:"D", category:"Government Medical College", district:"Chennai", location:"K.K. Nagar",
+    ownership:"Government", affiliation:"TN Dr. MGR Medical University", intake:100, students:600, occupancy:100, avgFee:30000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary only" },
+  { id:93, name:"Saveetha Medical College and Hospital", group:"Saveetha Group", segment:"D", category:"Private Medical · Deemed", district:"Thiruvallur", location:"Thandalam",
+    ownership:"Private Deemed", affiliation:"SIMATS Deemed University", intake:250, students:1500, occupancy:98, avgFee:2700000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    productAngle:"High-density fee escrow + equipment finance + group treasury",
+    notes:"Part of SIMATS — institution-level banking centralised at group." },
+  { id:94, name:"Saveetha Dental College and Hospitals", group:"Saveetha Group", segment:"D", category:"Private Dental · Deemed", district:"Thiruvallur", location:"Velappanchavadi",
+    ownership:"Private Deemed", affiliation:"SIMATS Deemed University", intake:400, students:2200, occupancy:99, avgFee:1800000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    productAngle:"Among largest dental flows in India — fee + equipment + lab supplies vendor banking" },
+  { id:95, name:"Sri Ramachandra Medical College", group:"SRMC / VHS Trust", segment:"D", category:"Private Medical · Deemed", district:"Chennai", location:"Porur",
+    ownership:"Private Deemed", affiliation:"SRIHER Deemed University", intake:250, students:1500, occupancy:99, avgFee:2200000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    productAngle:"Hospital capex + medical equipment + fee escrow" },
+  { id:96, name:"Chettinad Hospital and Research Institute", group:"Chettinad Group", segment:"D", category:"Private Medical · Deemed", district:"Chengalpattu", location:"Kelambakkam",
+    ownership:"Private Deemed", affiliation:"CARE Deemed University", intake:250, students:1500, occupancy:98, avgFee:2400000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    productAngle:"Hospital + medical college + promoter wealth (AMM family)" },
+  { id:97, name:"Karpaga Vinayaga Medical College Hospital and Research Centre", group:"Karpaga Vinayaga Educational Trust", segment:"D", category:"Private Medical", district:"Chengalpattu", location:"Maduranthagam",
+    ownership:"Private Deemed", affiliation:"Karpaga Vinayaga Deemed University", intake:200, students:1200, occupancy:95, avgFee:2400000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    productAngle:"Hospital capex + group treasury + fee escrow" },
+  { id:98, name:"Meenakshi Medical College Hospital and Research Institute", group:"Meenakshi Group", segment:"D", category:"Private Medical", district:"Kanchipuram", location:"Enathur, Kanchipuram",
+    ownership:"Private Deemed", affiliation:"MAHER Deemed University", intake:200, students:1200, occupancy:95, avgFee:2300000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    productAngle:"Group-level banking · MAHER umbrella" },
+  { id:99, name:"Sri Muthukumaran Medical College Hospital and Research Institute", group:"Sri Muthukumaran Trust", segment:"D", category:"Private Medical", district:"Chennai", location:"Mangadu",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:150, students:900, occupancy:90, avgFee:2200000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Hospital working capital + fee escrow" },
+  { id:100, name:"Sri Lalithambigai Medical College and Hospital (Dr. M.G.R. Group)", group:"Dr. M.G.R. Group", segment:"D", category:"Private Medical", district:"Chennai", location:"Maduravoyal",
+    ownership:"Private Deemed", affiliation:"Dr. MGR Deemed University", intake:150, students:900, occupancy:88, avgFee:2400000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Dr. M.G.R. group" },
+  { id:101, name:"Tagore Medical College and Hospital", group:"Tagore Trust / Madha Group", segment:"D", category:"Private Medical", district:"Chennai", location:"Rathinamangalam",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:150, students:900, occupancy:85, avgFee:2100000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Hospital working capital" },
+  { id:102, name:"ACS Medical College and Hospital (Dr. M.G.R. Group)", group:"Dr. M.G.R. Group", segment:"D", category:"Private Medical", district:"Chennai", location:"Velappanchavadi",
+    ownership:"Private Deemed", affiliation:"Dr. MGR Deemed University", intake:150, students:900, occupancy:90, avgFee:2300000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Dr. M.G.R. group" },
+  { id:103, name:"Sree Balaji Medical College and Hospital", group:"BIHER / Bharath Group", segment:"D", category:"Private Medical", district:"Chennai", location:"Chromepet",
+    ownership:"Private Deemed", affiliation:"BIHER Deemed University", intake:150, students:900, occupancy:90, avgFee:2200000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to BIHER group" },
+  { id:104, name:"Panimalar Medical College Hospital and Research Institute", group:"Panimalar Group", segment:"D", category:"Private Medical", district:"Thiruvallur", location:"Varadharajapuram, Poonamallee",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:150, students:900, occupancy:90, avgFee:2200000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Panimalar group · multi-college sweep" },
+  { id:105, name:"Bhaarath Medical College and Hospital", group:"Bharath / BIHER", segment:"D", category:"Private Medical", district:"Chennai", location:"Selaiyur",
+    ownership:"Private Deemed", affiliation:"BIHER Deemed University", intake:150, students:900, occupancy:80, avgFee:2200000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to BIHER" },
+  { id:106, name:"Madha Medical College and Research Institute", group:"Madha Group", segment:"D", category:"Private Medical", district:"Thiruvallur", location:"Thandalam-Kovur",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:150, students:900, occupancy:80, avgFee:2100000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Hospital working capital" },
+  // Dental colleges
+  { id:110, name:"Sri Ramachandra Dental College and Hospital", group:"SRMC", segment:"D", category:"Private Dental", district:"Chennai", location:"Porur",
+    ownership:"Private Deemed", affiliation:"SRIHER Deemed University", intake:100, students:550, occupancy:99, avgFee:1500000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    productAngle:"Roll up to SRIHER" },
+  { id:111, name:"SRM Dental College", group:"SRM Group", segment:"D", category:"Private Dental", district:"Chennai", location:"Ramapuram",
+    ownership:"Private Deemed", affiliation:"SRM Deemed University", intake:100, students:600, occupancy:98, avgFee:1500000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"large",
+    productAngle:"Roll up to SRM group" },
+  { id:112, name:"Adhiparasakthi Dental College and Hospital", group:"Adhiparasakthi Trust", segment:"D", category:"Private Dental", district:"Chengalpattu", location:"Melmaruvathur",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:100, students:600, occupancy:88, avgFee:1300000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Multi-institution trust (engg + dental + nursing + medical) roll up" },
+  { id:113, name:"Tamil Nadu Government Dental College and Hospital", group:"Government of Tamil Nadu", segment:"D", category:"Government Dental", district:"Chennai", location:"Frazer Bridge Road",
+    ownership:"Government", affiliation:"TN Dr. MGR Medical University", intake:100, students:600, occupancy:100, avgFee:15000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary + supplier only" },
+  // Pharmacy
+  { id:120, name:"SRM College of Pharmacy", group:"SRM Group", segment:"D", category:"Pharmacy", district:"Chengalpattu", location:"Kattankulathur",
+    ownership:"Private Deemed", affiliation:"SRM Deemed University", intake:300, students:1500, occupancy:95, avgFee:200000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Roll up to SRM" },
+  { id:121, name:"Vels College of Pharmacy", group:"Vels / VISTAS", segment:"D", category:"Pharmacy", district:"Chennai", location:"Pallavaram",
+    ownership:"Private Deemed", affiliation:"Vels Deemed University", intake:200, students:900, occupancy:85, avgFee:160000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to VISTAS" },
+  { id:122, name:"C.L. Baid Metha College of Pharmacy", group:"C.L. Baid Metha Foundation", segment:"D", category:"Pharmacy", district:"Chennai", location:"Thoraipakkam, OMR",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:120, students:600, occupancy:88, avgFee:140000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Promoter trust banking · Jain industrialist family" },
+  // Nursing
+  { id:130, name:"Sri Ramachandra Faculty of Nursing", group:"SRMC", segment:"D", category:"Nursing", district:"Chennai", location:"Porur",
+    ownership:"Private Deemed", affiliation:"SRIHER Deemed University", intake:200, students:800, occupancy:95, avgFee:250000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Roll up to SRIHER" },
+  { id:131, name:"Saveetha College of Nursing", group:"Saveetha Group", segment:"D", category:"Nursing", district:"Thiruvallur", location:"Thandalam",
+    ownership:"Private Deemed", affiliation:"SIMATS Deemed University", intake:300, students:1100, occupancy:95, avgFee:200000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Roll up to SIMATS" },
+  { id:132, name:"Apollo College of Nursing", group:"Apollo Hospitals Educational Trust", segment:"D", category:"Nursing", district:"Chennai", location:"Vanagaram",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:200, students:800, occupancy:96, avgFee:180000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Apollo group treasury · listed entity",
+    notes:"Apollo Hospitals listed — corporate banking already in play. Education entity is a wedge into the broader Apollo wallet." },
+  { id:133, name:"Madras Medical Mission College of Nursing", group:"MMM Trust", segment:"D", category:"Nursing", district:"Chennai", location:"Mogappair",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:80, students:320, occupancy:95, avgFee:160000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Hospital-trust banking · cardiac centre fame" },
+
+  // ===== SEGMENT E: Schools / Group + Polytechnics / Skilling (anchors only) =====
+  { id:150, name:"Velammal Bodhi Campus group of schools", group:"Velammal Group", segment:"E", category:"Schools network", district:"Chennai", location:"Multi-location",
+    ownership:"Private", affiliation:"CBSE / Matric / State Board", intake:0, students:35000, occupancy:95, avgFee:80000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"very-large",
+    productAngle:"Group-level treasury + multi-school fee collection + payroll",
+    notes:"Group runs ~20+ schools across TN. Fee flow is institution-level largest in this segment." },
+  { id:151, name:"Chennai Public School group", group:"CPS Group", segment:"E", category:"Schools network", district:"Chengalpattu", location:"Multi-location",
+    ownership:"Private", affiliation:"CBSE", intake:0, students:18000, occupancy:95, avgFee:90000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Multi-campus fee gateway + payroll" },
+  { id:152, name:"PSBB Schools", group:"PSBB Trust", segment:"E", category:"Schools network", district:"Chennai", location:"Multi-location",
+    ownership:"Private", affiliation:"CBSE", intake:0, students:15000, occupancy:99, avgFee:120000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"marquee", campusSize:"large",
+    productAngle:"Premium brand · trust banking + parent wealth angle" },
+  { id:153, name:"Central Polytechnic College", group:"Government of Tamil Nadu / DOTE", segment:"E", category:"Polytechnic · Government", district:"Chennai", location:"Taramani",
+    ownership:"Government", affiliation:"DOTE", intake:1500, students:4500, occupancy:90, avgFee:8000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Salary + government reimbursement disbursal" },
+  { id:154, name:"Sri Sairam Polytechnic College", group:"Sairam Trust", segment:"E", category:"Polytechnic", district:"Chennai", location:"West Tambaram",
+    ownership:"Private Self-financing", affiliation:"DOTE", intake:900, students:2400, occupancy:80, avgFee:35000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Sairam group" },
+
+  // ===== EXPANSION WAVE 2 — additional belt institutions =====
+  // -- Government / Central anchor institutions (high salary book, treasury, student desk; no lending) --
+  { id:200, name:"Indian Institute of Technology Madras (IIT-M)", group:"Government of India · MoE", segment:"A", category:"Institution of National Importance", district:"Chennai", location:"Sardar Patel Road, Adyar",
+    ownership:"Government", affiliation:"IIT Act, Institute of National Importance", intake:1500, students:11000, occupancy:100, avgFee:225000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:true, naac:null, nirf:1, autonomous:true, groupStrength:"marquee", campusSize:"very-large",
+    website:"iitm.ac.in",
+    productAngle:"Salary book (~700+ faculty) + endowment treasury + IIT-M Research Park + alumni wealth",
+    notes:"NIRF #1 engineering for several consecutive years. ₹2,000+ crore corpus across endowment & research grants. Lending is impossible (central govt), but treasury, salary, student banking, and the IIT-M Research Park / IIT-M Incubation Cell ecosystem are very high value." },
+  { id:201, name:"Anna University (constituent colleges — CEG, MIT, AC Tech, SAP)", group:"Government of Tamil Nadu (State University)", segment:"A", category:"State Technical University", district:"Chennai", location:"Sardar Patel Road, Guindy + Chromepet (MIT)",
+    ownership:"Government", affiliation:"State Act · UGC", intake:3500, students:15000, occupancy:99, avgFee:50000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:14, autonomous:true, groupStrength:"large", campusSize:"very-large",
+    website:"annauniv.edu",
+    productAngle:"Salary (~2000 faculty), fee collection, alumni accounts, examination fee flow (massive — Anna U affiliates ~500 colleges)",
+    notes:"Examination fee flow from ~500 affiliated colleges is a separate, very large institutional cash flow worth pursuing." },
+  { id:202, name:"University of Madras", group:"Government of Tamil Nadu (State University)", segment:"A", category:"State University", district:"Chennai", location:"Chepauk + Marina + Guindy + Maraimalai Nagar",
+    ownership:"Government", affiliation:"State Act", intake:0, students:7500, occupancy:95, avgFee:25000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A++", nirf:42, autonomous:true, groupStrength:"large", campusSize:"very-large",
+    website:"unom.ac.in",
+    productAngle:"Salary + examination fee flow from 100+ affiliated arts/science colleges + alumni",
+    notes:"Largely PG. Affiliated college exam fee flow is the volume play." },
+  { id:203, name:"Tamil Nadu Veterinary and Animal Sciences University (TANUVAS) / Madras Veterinary College", group:"Government of Tamil Nadu", segment:"A", category:"State Veterinary University", district:"Chennai", location:"Vepery + Madhavaram",
+    ownership:"Government", affiliation:"State Act", intake:500, students:2500, occupancy:98, avgFee:20000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"large",
+    website:"tanuvas.ac.in",
+    productAngle:"Salary + animal husbandry research grants" },
+  { id:204, name:"IIITDM Kancheepuram (Indian Institute of Information Technology, Design and Manufacturing)", group:"Government of India · MoE", segment:"A", category:"Institute of National Importance", district:"Kanchipuram", location:"Vandalur-Kelambakkam Road, off OMR",
+    ownership:"Government", affiliation:"IIIT Act · Institute of National Importance", intake:400, students:1600, occupancy:99, avgFee:200000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:101, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"iiitdm.ac.in",
+    productAngle:"Salary + student banking + research grant disbursal" },
+  { id:205, name:"Madras Institute of Technology (Anna Univ constituent)", group:"Government of Tamil Nadu (Anna Univ)", segment:"B", category:"Engineering · Anna Univ constituent", district:"Chennai", location:"Chromepet",
+    ownership:"Government", affiliation:"Anna University", intake:1000, students:3500, occupancy:100, avgFee:50000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A++", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    website:"annauniv.edu",
+    productAngle:"Salary + student accounts (alumni feeder for corporate banking)" },
+  // -- Deemed/private universities, additional --
+  { id:206, name:"St. Peter's Institute of Higher Education and Research", group:"St. Peter's Group", segment:"A", category:"Deemed University · Multi-stream", district:"Thiruvallur", location:"Avadi",
+    ownership:"Private Deemed", affiliation:"UGC Deemed-to-be-University", intake:2500, students:5500, occupancy:65, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"B+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    website:"stpetersuniversity.ac.in",
+    productAngle:"Lower-priority deemed; transaction banking + LAP only" },
+  // -- Engineering colleges (Anna University affiliated, additional) --
+  { id:210, name:"Apollo Engineering College", group:"Apollo Education Group", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Poonamallee–Avadi Road",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2400, occupancy:70, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee + payroll · note: distinct from Apollo Hospitals Group" },
+  { id:211, name:"Jaya Engineering College", group:"Jaya Group (Vaikundarajan family)", segment:"B", category:"Engineering", district:"Thiruvallur", location:"Thiruninravur",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:1200, students:3200, occupancy:75, avgFee:120000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Multi-institution group (Jaya School of Pharmacy, Jaya College, Jaya Polytechnic)" },
+  { id:212, name:"SMK Fomra Institute of Technology", group:"SMK Fomra Trust", segment:"B", category:"Engineering", district:"Chengalpattu", location:"Kelambakkam, OMR",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:600, students:1700, occupancy:70, avgFee:120000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Fee gateway + payroll" },
+  { id:213, name:"Mohamed Sathak A.J. College of Engineering", group:"Mohamed Sathak Trust", segment:"B", category:"Engineering", district:"Chennai", location:"Sholinganallur, OMR",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2500, occupancy:78, avgFee:130000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Multi-institution trust (Sathak Pharmacy, Sathak School, Sathak Polytechnic)" },
+  { id:214, name:"Asan Memorial College of Engineering and Technology", group:"Asan Memorial Association", segment:"B", category:"Engineering", district:"Chengalpattu", location:"Chengalpattu, GST Road",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:600, students:1600, occupancy:65, avgFee:120000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Multi-institution trust (Asan Memorial Senior Secondary, Asan Memorial Arts & Science)" },
+  { id:215, name:"Madha Institute of Engineering and Technology", group:"Madha Group", segment:"B", category:"Engineering", district:"Chennai", location:"Kundrathur",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:600, students:1500, occupancy:60, avgFee:110000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"B+", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Roll up to Madha group" },
+  { id:216, name:"Adhiparasakthi Engineering College", group:"Adhiparasakthi Charitable Trust", segment:"B", category:"Engineering", district:"Chengalpattu", location:"Melmaruvathur",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:900, students:2400, occupancy:78, avgFee:120000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Multi-institution religious trust · spiritual/temple wallet adjacent" },
+  { id:217, name:"Annai Veilankanni's College of Engineering", group:"Annai Veilankanni's Educational Trust", segment:"B", category:"Engineering", district:"Chennai", location:"Saidapet (Annai V Mariathai Salai)",
+    ownership:"Private Self-financing", affiliation:"Anna University", intake:480, students:1100, occupancy:65, avgFee:120000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"B+", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"small",
+    productAngle:"Trust banking + multi-institution roll up (school + arts/science)" },
+  // -- Medical, dental, nursing (additional) --
+  { id:220, name:"Government Kilpauk Medical College", group:"Government of Tamil Nadu · DME", segment:"D", category:"Government Medical College + KMCH", district:"Chennai", location:"Kilpauk",
+    ownership:"Government", affiliation:"TN Dr. MGR Medical University", intake:200, students:1200, occupancy:100, avgFee:15000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Salary + supplier · no lending" },
+  { id:221, name:"Government Omandurar Multi-Super Speciality Hospital Medical College", group:"Government of Tamil Nadu · DME", segment:"D", category:"Government Medical College", district:"Chennai", location:"Omandurar Estate, Anna Salai",
+    ownership:"Government", affiliation:"TN Dr. MGR Medical University", intake:150, students:900, occupancy:100, avgFee:15000,
+    hasHostel:true, hasHospital:true, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Salary only" },
+  { id:222, name:"Madha Dental College and Hospital", group:"Madha Group", segment:"D", category:"Private Dental", district:"Chennai", location:"Kundrathur",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:100, students:600, occupancy:75, avgFee:1200000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Roll up to Madha group" },
+  { id:223, name:"Karpaga Vinayaga Institute of Dental Sciences", group:"Karpaga Vinayaga Educational Trust", segment:"D", category:"Private Dental", district:"Chengalpattu", location:"Maduranthagam",
+    ownership:"Private Deemed", affiliation:"Karpaga Vinayaga Deemed University", intake:100, students:550, occupancy:85, avgFee:1300000,
+    hasHostel:true, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"large",
+    productAngle:"Roll up to KV group" },
+  { id:224, name:"K.K. College of Pharmacy", group:"KK Educational Trust", segment:"D", category:"Pharmacy", district:"Chennai", location:"Gerugambakkam",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:120, students:600, occupancy:80, avgFee:130000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"B+", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"small",
+    productAngle:"Fee gateway only" },
+  { id:225, name:"Apollo Institute of Hospital Administration", group:"Apollo Hospitals Educational Trust", segment:"D", category:"Hospital Administration · PG", district:"Chennai", location:"Greams Road",
+    ownership:"Private Self-financing", affiliation:"TN Dr. MGR Medical University", intake:120, students:300, occupancy:100, avgFee:400000,
+    hasHostel:false, hasHospital:true, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"marquee", campusSize:"small",
+    productAngle:"Roll up to Apollo group (listed) — corporate banking play" },
+  // -- Arts & Science additions --
+  { id:230, name:"Madras School of Economics (MSE)", group:"Madras School of Economics (govt-supported)", segment:"C", category:"Economics · Autonomous", district:"Chennai", location:"Kotturpuram (Gandhi Mandapam Road)",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras + Central University recognition (MA Economics)", intake:200, students:600, occupancy:99, avgFee:200000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"large", campusSize:"small",
+    productAngle:"Premium PG + alumni · low volume but high quality" },
+  { id:231, name:"Madras School of Social Work", group:"Indian Council of Social Welfare", segment:"C", category:"Social Work · Autonomous", district:"Chennai", location:"Egmore (Casa Major Road)",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:300, students:1000, occupancy:97, avgFee:60000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A+", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"small",
+    productAngle:"Trust banking + salary + student accounts" },
+  { id:232, name:"Hindustan College of Arts and Science", group:"KCG Verghese Group", segment:"C", category:"Arts & Science", district:"Chennai", location:"Padur, OMR",
+    ownership:"Private Self-financing", affiliation:"University of Madras", intake:2400, students:7500, occupancy:90, avgFee:80000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Roll up to KCG / Hindustan group" },
+  { id:233, name:"Sir Theagaraya College", group:"Sir Theagaraya Trust", segment:"C", category:"Arts & Science · Aided", district:"Chennai", location:"Old Washermenpet",
+    ownership:"Aided", affiliation:"University of Madras", intake:1800, students:5500, occupancy:88, avgFee:8000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary + student accounts" },
+  { id:234, name:"Bhaktavatsalam Memorial College for Women", group:"M. Bhaktavatsalam Memorial Trust", segment:"C", category:"Arts & Science (Women) · Self-financing", district:"Chennai", location:"Korattur",
+    ownership:"Private Self-financing", affiliation:"University of Madras", intake:1200, students:3800, occupancy:90, avgFee:40000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Trust banking · former CM's family memorial trust" },
+  { id:235, name:"Bharathi Women's College", group:"Government of Tamil Nadu", segment:"C", category:"Arts & Science (Women) · Government", district:"Chennai", location:"Broadway",
+    ownership:"Government", affiliation:"University of Madras", intake:2000, students:6000, occupancy:90, avgFee:5000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary + student accounts only" },
+  { id:236, name:"Asan Memorial College of Arts and Science", group:"Asan Memorial Association", segment:"C", category:"Arts & Science", district:"Chennai", location:"Velachery",
+    ownership:"Private Self-financing", affiliation:"University of Madras", intake:1500, students:4500, occupancy:88, avgFee:45000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:"A", nirf:0, autonomous:false, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Roll up to Asan Memorial trust" },
+  { id:237, name:"Government Arts College for Men (Autonomous), Nandanam", group:"Government of Tamil Nadu", segment:"C", category:"Arts & Science · Government Autonomous", district:"Chennai", location:"Nandanam",
+    ownership:"Government", affiliation:"University of Madras", intake:2400, students:7000, occupancy:90, avgFee:5000,
+    hasHostel:false, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:"A", nirf:0, autonomous:true, groupStrength:"mid", campusSize:"mid",
+    productAngle:"Salary + student accounts" },
+  { id:238, name:"Vivekananda College", group:"Sri Ramakrishna Mission, Chennai", segment:"C", category:"Arts & Science · Autonomous", district:"Chennai", location:"Mylapore",
+    ownership:"Aided/Autonomous", affiliation:"University of Madras", intake:1500, students:4500, occupancy:96, avgFee:30000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:true, naac:"A+", nirf:0, autonomous:true, groupStrength:"large", campusSize:"mid",
+    productAngle:"Ramakrishna Mission trust banking + math/mission wallet" },
+  // -- Schools and polytechnic groups --
+  { id:240, name:"DAV Group of Schools (Chennai)", group:"DAV College Managing Committee", segment:"E", category:"Schools network", district:"Chennai", location:"Multi-location (Mogappair, Adyar, Velachery, Gopalapuram)",
+    ownership:"Private", affiliation:"CBSE", intake:0, students:18000, occupancy:99, avgFee:80000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Multi-school fee gateway + parent app + payroll" },
+  { id:241, name:"Sishya / Sishya OMR", group:"Independent Trust", segment:"E", category:"School", district:"Chennai", location:"Adyar / OMR",
+    ownership:"Private", affiliation:"CBSE/ICSE", intake:0, students:3500, occupancy:99, avgFee:200000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Premium school · parent wallet + fee" },
+  { id:242, name:"Vidya Mandir Senior Secondary School", group:"Vidya Mandir Society", segment:"E", category:"School", district:"Chennai", location:"Mylapore + Estancia (Chengalpattu)",
+    ownership:"Private", affiliation:"CBSE/ICSE", intake:0, students:5000, occupancy:99, avgFee:150000,
+    hasHostel:false, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Premium · trust banking + parent wallet" },
+  { id:243, name:"Murugappa Polytechnic College", group:"Murugappa Group (AMM family)", segment:"E", category:"Polytechnic", district:"Chennai", location:"Avadi (IAF Road)",
+    ownership:"Private", affiliation:"DOTE", intake:600, students:1500, occupancy:95, avgFee:30000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:true, naac:null, nirf:0, autonomous:false, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Murugappa Group corporate banking — large industrial promoter family" },
+  { id:244, name:"SSN Polytechnic College", group:"Sivasubramaniya Nadar Trust", segment:"E", category:"Polytechnic", district:"Chengalpattu", location:"Kalavakkam",
+    ownership:"Private", affiliation:"DOTE", intake:500, students:1400, occupancy:88, avgFee:35000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"marquee", campusSize:"mid",
+    productAngle:"Roll up to SSN / Shiv Nadar wealth angle" },
+  { id:245, name:"Hindustan Institute of Engineering Technology Polytechnic", group:"KCG Verghese Group", segment:"E", category:"Polytechnic", district:"Chennai", location:"Otteri / Nagappa Layout",
+    ownership:"Private", affiliation:"DOTE", intake:500, students:1300, occupancy:85, avgFee:32000,
+    hasHostel:true, hasHospital:false, multiCampus:true, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"mid",
+    productAngle:"Roll up to Hindustan / KCG group" },
+  { id:246, name:"IRT Polytechnic College", group:"IRT Trust", segment:"E", category:"Polytechnic", district:"Chennai", location:"Chrompet",
+    ownership:"Private", affiliation:"DOTE", intake:1500, students:4000, occupancy:90, avgFee:25000,
+    hasHostel:true, hasHospital:false, multiCampus:false, schoolFeeder:false, naac:null, nirf:0, autonomous:false, groupStrength:"large", campusSize:"large",
+    productAngle:"Among TN's largest polytechnics · fee gateway" }
+];
+
+/* =================================================================
+   SCORING — eight factors, weighted
+   ================================================================= */
+
+const DEFAULT_WEIGHTS = {
+  students: 15,
+  fee: 15,
+  occupancy: 20,
+  promoter: 15,
+  collateral: 10,
+  regulatory: 10,
+  wallet: 10,
+  crossSell: 5
+};
+const WEIGHT_LABELS = {
+  students: "Student strength",
+  fee: "Fee level",
+  occupancy: "Occupancy / admissions strength",
+  promoter: "Promoter / group strength",
+  collateral: "Asset ownership / collateral",
+  regulatory: "Regulatory quality",
+  wallet: "Existing banking wallet opportunity",
+  crossSell: "Cross-sell potential"
+};
+let weights = { ...DEFAULT_WEIGHTS };
+
+function factorScores(inst) {
+  // each factor returns 0-1, multiplied by its weight
+  const f = {};
+  // student strength
+  const s = inst.students || 0;
+  f.students = s < 500 ? 0.15 : s < 1500 ? 0.35 : s < 3000 ? 0.55 : s < 6000 ? 0.75 : s < 10000 ? 0.9 : 1.0;
+  // fee level
+  const fee = inst.avgFee || 0;
+  f.fee = fee < 40000 ? 0.2 : fee < 100000 ? 0.4 : fee < 200000 ? 0.6 : fee < 400000 ? 0.8 : fee < 1000000 ? 0.9 : 1.0;
+  // occupancy
+  const o = inst.occupancy || 0;
+  f.occupancy = o < 50 ? 0.2 : o < 70 ? 0.45 : o < 85 ? 0.7 : o < 95 ? 0.85 : 1.0;
+  // promoter/group strength
+  const gMap = { small: 0.3, mid: 0.55, large: 0.8, marquee: 1.0 };
+  f.promoter = gMap[inst.groupStrength] || 0.5;
+  // collateral / campus size
+  const cMap = { small: 0.3, mid: 0.55, large: 0.8, "very-large": 1.0 };
+  f.collateral = cMap[inst.campusSize] || 0.5;
+  // regulatory quality
+  const naacScore = { "A++": 1.0, "A+": 0.85, "A": 0.7, "B++": 0.55, "B+": 0.45, "B": 0.35, "C": 0.2 }[inst.naac] || 0.4;
+  const autonBonus = inst.autonomous ? 0.08 : 0;
+  const nirfBonus = inst.nirf ? (inst.nirf <= 50 ? 0.12 : inst.nirf <= 100 ? 0.08 : 0.04) : 0;
+  f.regulatory = Math.min(1.0, naacScore + autonBonus + nirfBonus);
+  // wallet opportunity — proxy from fee flow (students × fee) in crore
+  const feeFlowCr = (inst.students * inst.avgFee) / 1e7;
+  f.wallet = feeFlowCr < 2 ? 0.2 : feeFlowCr < 10 ? 0.45 : feeFlowCr < 30 ? 0.7 : feeFlowCr < 75 ? 0.85 : feeFlowCr < 200 ? 0.95 : 1.0;
+  // cross-sell
+  let cs = 0;
+  if (inst.hasHostel) cs += 0.25;
+  if (inst.hasHospital) cs += 0.30;
+  if (inst.multiCampus) cs += 0.25;
+  if (inst.schoolFeeder) cs += 0.20;
+  f.crossSell = Math.min(1.0, cs);
+  return f;
+}
+
+function totalScore(inst) {
+  const f = factorScores(inst);
+  let total = 0;
+  for (const k of Object.keys(weights)) {
+    total += f[k] * weights[k];
+  }
+  return Math.round(total);
+}
+
+function scoreBand(score) {
+  if (score >= 80) return { cls: "score-pursue", label: "Pursue immediately" };
+  if (score >= 60) return { cls: "score-target", label: "Open & develop" };
+  if (score >= 40) return { cls: "score-watch", label: "Transaction only" };
+  return { cls: "score-defer", label: "Deprioritise" };
+}
+
+function feeFlowCr(inst) {
+  return (inst.students * inst.avgFee) / 1e7;
+}
+
+/* =================================================================
+   STATIC CONTENT — influencer map, pitches, sources, timeline
+   ================================================================= */
+
+const INFLUENCERS = [
+  { role: "Chairman / Founder / Managing Trustee", angle: "Promoter wealth · family-office · succession · group-level lending · escrow trust" },
+  { role: "Secretary / Correspondent", angle: "Trust banking decisions · multi-institution sweep · vendor governance" },
+  { role: "Treasurer / Finance Controller / CFO", angle: "Current account · working capital · cash management · auditor introduction" },
+  { role: "Principal / Dean / Director", angle: "Operational endorsement · faculty salary book · campus walk-in for student banking desk" },
+  { role: "Admissions Head", angle: "Fee collection portal · payment gateway · education loan tie-up" },
+  { role: "Placement Head", angle: "Salary accounts for outgoing batch · campus banking desk · pre-approved instruments" },
+  { role: "Admin Manager", angle: "Vendor payment automation · POS terminals · bulk payments" },
+  { role: "Accounts Head", angle: "Fee receipts reconciliation · TDS · GST · vendor masters" },
+  { role: "Promoter family members", angle: "Wealth · trust deeds · NRI banking · private banking" },
+  { role: "Auditor / CA firm", angle: "Most underrated influencer · usually drives banking switch · credit committee preview" },
+  { role: "Existing banker (incumbent)", angle: "Identify pricing/service gaps · poach via fee collection wedge" },
+  { role: "Local political / religious / community trust connection", angle: "Trustee committee dynamics · introductions · government tender flows" },
+  { role: "Large vendors (construction, catering, transport, hostel, uniforms, IT)", angle: "Backward integration · vendor banking · supply chain finance" }
+];
+
+const PITCHES = [
+  { segment: "All segments — first meeting opener", opener: "We are mapping education institutions across the Chennai belt for fee collection, salary accounts, student banking, and institutional credit support. May we share a 15-minute view on what we have helped similar institutions with?",
+    points: [
+      "Lead with banking efficiency, not a loan.",
+      "Position as sector mapping, not a cold pitch.",
+      "Pre-qualify decision-maker availability."
+    ]},
+  { segment: "Segment A — Deemed / Private Universities", opener: "We can help streamline fee receipts across multiple campuses, vendor payments, payroll, and student loan support, with a single dashboard for the CFO and the trust. For institutions planning capex on hostels, labs, or hospital expansion, we can also evaluate structured funding.",
+    points: [
+      "Multi-campus reconciliation is the wedge — one consolidated MIS for the group.",
+      "Promoter wealth, trust succession, and family-office banking is the longer-arc prize.",
+      "Bring a peer reference — \"we did this for X group\" — without naming numbers."
+    ]},
+  { segment: "Segment B — Engineering colleges", opener: "We can help your fee collection, payroll for ~500 employees, and education loans for students whose families need them — on a single ICICI platform. For hostel or lab expansion, we can structure a term loan against the trust's existing campus.",
+    points: [
+      "Education loan desk for students is the easiest open — no risk to the institution.",
+      "Salary book is the volume win.",
+      "Construction/hostel/lab capex is the lending lead."
+    ]},
+  { segment: "Segment C — Arts & Science colleges", opener: "Beyond fee and salary, we can support your alumni-engagement banking and trust corpus management — which is where many institutions like yours leave value on the table with incumbents.",
+    points: [
+      "Trust corpus / endowment management is under-banked at most aided colleges.",
+      "Alumni banking and wealth — for premium brands — is a quiet annuity.",
+      "Lending is rare; focus on CASA, salary, fee, student accounts."
+    ]},
+  { segment: "Segment D — Medical / dental / nursing / pharmacy", opener: "Medical institutions have three banking centres that rarely sit on one platform — fee, hospital working capital, and equipment finance. We can integrate the three with a treasury view for the CFO and the chairman.",
+    points: [
+      "Equipment finance — diagnostics, surgical, imaging — is the consistent lending lead.",
+      "Hospital working capital cycles are bankable if cashless empanelment is mapped.",
+      "Promoter wealth here is often very high — succession, NRI, and family-office are real."
+    ]},
+  { segment: "Segment E — Schools / polytechnics / ITI", opener: "For multi-school groups, we offer one fee gateway across all branches, parent-app integration, and a consolidated reconciliation for the trust. Where the group has expansion plans, term loan against existing real estate is the simplest structure.",
+    points: [
+      "Parent-app integration and recurring fee mandate is a switch lever.",
+      "School groups have predictable cash flows — easy to bank.",
+      "Polytechnic / ITI: only worth pursuing at scale or with government reimbursement flow."
+    ]}
+];
+
+const SOURCES = [
+  { tag: "Primary", title: "Greater Chennai Corporation college directory", note: "Category-wise lists for arts/science, dental, engineering, hotel management, management, nursing, pharmacy, physiotherapy, polytechnic, Siddha, ITI. The starting baseline for Core Chennai." },
+  { tag: "Primary", title: "Anna University affiliated college list — Chennai district", note: "Engineering and architecture institutions, with exam code and TNEA counselling code." },
+  { tag: "Primary", title: "DOTE — Directorate of Technical Education TN", note: "Self-financing engineering, autonomous, polytechnic, technical institutions with college code, place, district, website." },
+  { tag: "Quality", title: "AISHE — All India Survey on Higher Education", note: "Institution-level enrolment, teachers, programmes, results, education finance, infrastructure. Use for student count baseline." },
+  { tag: "Quality", title: "NIRF disclosures", note: "Student strength, FSR, financial resources & utilisation, graduation outcomes, regional / women / EWS diversity. Best credit-quality proxy for ranked institutions." },
+  { tag: "Quality", title: "NAAC / NBA accreditation reports (SSR / AQAR)", note: "Detailed institutional profile including financials, faculty, infrastructure." },
+  { tag: "Fee", title: "TN Fee Fixation Committee (under DOTE)", note: "Approved fee for self-financing engineering, medical/dental/paramedical/ISM, polytechnic, teacher education, law. The authoritative fee number." },
+  { tag: "Fee", title: "TNEA / MCC / TN State counselling fee notifications", note: "Annual counselling fee for engineering and medical — easy single-document source." },
+  { tag: "Promoter", title: "MCA / ROC charge search", note: "Existing lender exposure by registered charge. Use Section 8 company or trust filings; many TN colleges are under registered societies — check TN Societies Registration Act records." },
+  { tag: "Promoter", title: "LinkedIn + college website 'About us'", note: "Current incumbent for principal, registrar, CFO. Cross-check with last AQAR." },
+  { tag: "Promoter", title: "Field intel — branch RM network", note: "Existing banker, salary book size, fee gateway incumbent. Non-negotiable before formal proposal." }
+];
+
+const TIMELINE = [
+  { week: "Week 1", title: "Build the universe", body: "Pull GCC directory, Anna University affiliated list, DOTE lists, University of Madras, AICTE, AISHE. Deduplicate. Tag district, segment, ownership." },
+  { week: "Week 2", title: "Add quality + capacity layer", body: "Student count, intake, course mix, fee estimate (Fee Fixation Committee / counselling), NAAC, NBA, NIRF, autonomous status. Compute first-pass score." },
+  { week: "Week 3", title: "Promoter + influencer map", body: "Trust / group / promoter mapping from website, LinkedIn, MCA/ROC where applicable, and field intel. Identify incumbent banker and key influencer." },
+  { week: "Week 4", title: "Lock the top 50", body: "Final score, action band, branch and circle allocation, lead RM assignment, product stack for each. Sign-off." },
+  { week: "Week 5+", title: "Outreach launches", body: "Open with fee collection / salary account / education loan desk. Develop lending conversations only after the operating account is funded. Track conversion weekly." }
+];
+
+/* =================================================================
+   RENDERING
+   ================================================================= */
+
+const DISTRICTS = ["Chennai", "Chengalpattu", "Kanchipuram", "Thiruvallur"];
+const SEGMENTS = [
+  { code: "A", name: "Universities" },
+  { code: "B", name: "Engineering" },
+  { code: "C", name: "Arts & Science" },
+  { code: "D", name: "Medical / Allied" },
+  { code: "E", name: "Schools / Poly" }
+];
+
+const state = {
+  search: "",
+  districts: new Set(DISTRICTS),
+  segments: new Set(SEGMENTS.map(s => s.code)),
+  ownership: "",
+  minScore: 0,
+  sortKey: "score",
+  sortDir: "desc",
+  expanded: new Set()
+};
+
+function fmtCr(v) {
+  if (v >= 100) return v.toFixed(0);
+  if (v >= 10)  return v.toFixed(1);
+  return v.toFixed(2);
+}
+function fmtIN(n) {
+  if (n == null) return "—";
+  return n.toLocaleString("en-IN");
+}
+
+function filteredSorted() {
+  let rows = INSTITUTIONS.map(inst => {
+    const score = totalScore(inst);
+    return { ...inst, score, feeFlow: feeFlowCr(inst) };
+  });
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    rows = rows.filter(r =>
+      (r.name && r.name.toLowerCase().includes(q)) ||
+      (r.group && r.group.toLowerCase().includes(q)) ||
+      (r.location && r.location.toLowerCase().includes(q))
+    );
+  }
+  rows = rows.filter(r => state.districts.has(r.district));
+  rows = rows.filter(r => state.segments.has(r.segment));
+  if (state.ownership) rows = rows.filter(r => r.ownership && r.ownership.includes(state.ownership));
+  rows = rows.filter(r => r.score >= state.minScore);
+  const k = state.sortKey, dir = state.sortDir === "asc" ? 1 : -1;
+  rows.sort((a, b) => {
+    let av = a[k], bv = b[k];
+    if (typeof av === "string") return av.localeCompare(bv) * dir;
+    return ((av || 0) - (bv || 0)) * dir;
+  });
+  return rows;
+}
+
+function renderMaster() {
+  const rows = filteredSorted();
+  const tbody = document.getElementById("masterBody");
+  tbody.innerHTML = "";
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = r.id;
+    if (state.expanded.has(r.id)) tr.classList.add("expanded");
+    const band = scoreBand(r.score);
+    tr.innerHTML = `
+      <td><span class="score-cell ${band.cls}">${r.score}</span></td>
+      <td>
+        <div class="inst-name">${r.name}</div>
+        <div class="inst-group">${r.group || ""}</div>
+        <div class="inst-loc">${r.location || ""}</div>
+      </td>
+      <td><span class="pill seg-${r.segment}">${r.segment}</span></td>
+      <td>${r.district}</td>
+      <td style="font-size:12px">${r.ownership}</td>
+      <td class="num">${fmtIN(r.students)}</td>
+      <td class="num">${r.occupancy}%</td>
+      <td class="num">${fmtIN(r.avgFee)}</td>
+      <td class="num">${fmtCr(r.feeFlow)}</td>
+      <td style="font-size:12px">${r.naac || "—"}${r.nirf ? ` · NIRF ${r.nirf}` : ""}${r.autonomous ? " · Auto" : ""}</td>
+      <td style="font-size:12px">${r.productAngle || ""}</td>
+    `;
+    tr.addEventListener("click", () => toggleExpand(r.id));
+    tbody.appendChild(tr);
+    if (state.expanded.has(r.id)) {
+      const dtr = document.createElement("tr");
+      dtr.className = "detail-row";
+      dtr.innerHTML = `<td colspan="11">${renderDetail(r)}</td>`;
+      tbody.appendChild(dtr);
+    }
+  });
+  document.getElementById("rowCount").textContent = `${rows.length} institutions shown`;
+}
+
+function renderDetail(r) {
+  const f = factorScores(r);
+  const bars = Object.keys(weights).map(k => {
+    const pts = (f[k] * weights[k]).toFixed(1);
+    return `<div class="score-bar">
+      <div class="lbl">${WEIGHT_LABELS[k]}</div>
+      <div class="bar"><div class="fill" style="width:${f[k]*100}%"></div></div>
+      <div class="pts">${pts} / ${weights[k]}</div>
+    </div>`;
+  }).join("");
+  const products = recommendProducts(r);
+  const influencers = topInfluencers(r);
+  return `
+    <div class="detail-grid">
+      <div class="detail-section">
+        <h4>Factor scorecard</h4>
+        ${bars}
+        <div style="margin-top:8px;font-size:12px;color:var(--muted)">Total: <strong style="color:var(--text)">${r.score}</strong> / 100 · ${scoreBand(r.score).label}</div>
+      </div>
+      <div class="detail-section">
+        <h4>Recommended product stack</h4>
+        <ul>${products.map(p => `<li><strong>${p.product}:</strong> ${p.why}</li>`).join("")}</ul>
+        <h4 style="margin-top:14px">Quick facts</h4>
+        <ul>
+          <li>Intake (sanctioned): ${fmtIN(r.intake)}</li>
+          <li>Est. fee flow: ₹${fmtCr(r.feeFlow)} Cr / year</li>
+          <li>Affiliation: ${r.affiliation || "—"}</li>
+          <li>Hostel: ${r.hasHostel ? "Yes" : "No"} · Hospital: ${r.hasHospital ? "Yes" : "No"} · Multi-campus: ${r.multiCampus ? "Yes" : "No"}</li>
+          ${r.website ? `<li>Website: <a href="https://${r.website}" target="_blank" rel="noreferrer">${r.website}</a></li>` : ""}
+          ${r.notes ? `<li style="margin-top:6px;color:var(--muted)">${r.notes}</li>` : ""}
+        </ul>
+      </div>
+      <div class="detail-section">
+        <h4>Influencer mapping (verify before outreach)</h4>
+        <ul>${influencers.map(i => `<li><strong>${i.role}:</strong> ${i.angle}</li>`).join("")}</ul>
+        <h4 style="margin-top:14px">Entry route</h4>
+        <p style="font-size:12px;margin:0">${entryRoute(r)}</p>
+      </div>
+    </div>
+  `;
+}
+
+function recommendProducts(r) {
+  const list = [];
+  // Fee collection is always relevant if students × fee meaningful
+  if (r.feeFlow > 1) list.push({ product: "Fee collection / payment gateway", why: `~₹${fmtCr(r.feeFlow)} Cr / year — single MID, multi-mode reconciliation` });
+  list.push({ product: "Corporate salary accounts", why: `Faculty + admin payroll; estimate ~${Math.round(r.students/15)} employees` });
+  if (r.ownership.includes("Private") || r.ownership === "Autonomous") {
+    list.push({ product: "Current account + vendor payments", why: "CASA anchor; vendor payment automation" });
+  }
+  if (r.hasHospital) {
+    list.push({ product: "Hospital working capital + cashless empanelment", why: "Recurring receivables cycle" });
+    list.push({ product: "Medical equipment finance", why: "Diagnostics, imaging, surgical refresh cycles" });
+  }
+  if (r.segment === "B" || r.segment === "A") {
+    list.push({ product: "Education loan campus desk", why: "Customer acquisition; no institution-side risk" });
+  }
+  if ((r.campusSize === "large" || r.campusSize === "very-large") && r.ownership.includes("Private")) {
+    list.push({ product: "Term loan / LAP", why: "Hostel/lab/building capex; campus collateral" });
+  }
+  if (r.groupStrength === "marquee" || r.groupStrength === "large") {
+    list.push({ product: "Promoter wealth / family office", why: "Trustee succession, NRI, private banking" });
+  }
+  if (r.multiCampus) {
+    list.push({ product: "Cash management + group sweep", why: "Consolidated trust MIS across campuses" });
+  }
+  return list;
+}
+
+function topInfluencers(r) {
+  // Highlight role types most relevant to the institution
+  const base = [INFLUENCERS[0], INFLUENCERS[2], INFLUENCERS[3], INFLUENCERS[4]]; // chair, CFO, principal, admissions
+  if (r.hasHospital) base.push(INFLUENCERS[5]); // placement -> swap to operations? keep
+  if (r.groupStrength === "marquee" || r.groupStrength === "large") base.push(INFLUENCERS[8]); // promoter family
+  base.push(INFLUENCERS[9]); // auditor — always critical
+  if (r.ownership === "Aided" || r.ownership.includes("Aided")) base.push(INFLUENCERS[1]); // secretary/correspondent
+  return base.slice(0, 6);
+}
+
+function entryRoute(r) {
+  if (r.segment === "D" && r.hasHospital) return "Lead with equipment finance demo + cashless empanelment review. Auditor + CFO are the two doors.";
+  if (r.segment === "A") return "Lead with multi-campus fee dashboard demo for the CFO. Promoter wealth conversation is a 90-day arc.";
+  if (r.segment === "B") return "Open with education loan campus desk (zero institution risk) + salary book for faculty. Capex follows.";
+  if (r.segment === "C" && r.ownership.includes("Aided")) return "Society / trust banking + alumni wealth + salary book. Lending rare unless trust has expansion plan.";
+  if (r.segment === "E") return "Multi-school fee gateway + parent app + payroll across branches. Capex against owned school real estate.";
+  return "Lead with fee gateway + salary book. Develop CASA before raising any credit conversation.";
+}
+
+function toggleExpand(id) {
+  if (state.expanded.has(id)) state.expanded.delete(id);
+  else state.expanded.add(id);
+  renderMaster();
+}
+
+/* ===== Week 4: branch cluster + RM allocation ===== */
+function branchCluster(inst) {
+  const loc = ((inst.location || "") + " " + (inst.name || "")).toLowerCase();
+  // priority-ordered: more specific patterns first
+  if (/kelambakkam|paiyanur|kanathur|mamallapuram|\becr\b/.test(loc)) return { cluster: "ECR / Kelambakkam", branch: "ICICI Kelambakkam (ECR)", circle: "Chennai South" };
+  if (/kattankulathur|maraimalai|guduvancheri|chengalpattu|maduranthagam|melmaruvathur|singaperumalkoil/.test(loc)) return { cluster: "Chengalpattu / GST South", branch: "ICICI Chengalpattu / Maraimalai Nagar", circle: "Chennai South" };
+  if (/sholinganallur|karapakkam|navalur|thoraipakkam|siruseri|padur|kazhipattur|perungudi|kalavakkam|\bomr\b|rajiv gandhi salai/.test(loc)) return { cluster: "OMR Corridor", branch: "ICICI OMR Sholinganallur / Karapakkam", circle: "Chennai South" };
+  if (/sriperumbudur|oragadam|pennalur|panapakkam|irungattukottai/.test(loc)) return { cluster: "Sriperumbudur / Oragadam", branch: "ICICI Sriperumbudur", circle: "Kanchipuram" };
+  if (/\bkanchipuram\b|enathur/.test(loc)) return { cluster: "Kanchipuram Town", branch: "ICICI Kanchipuram", circle: "Kanchipuram" };
+  if (/\bavadi\b|aalim|ambattur-red hills/.test(loc)) return { cluster: "Avadi", branch: "ICICI Avadi", circle: "Chennai West" };
+  if (/gummidipoondi|kavaraipettai|puduvoyal|panchetti|aranvoyal|thiruninravur|thirvallur|\btiruvallur\b|\bthiruvallur\b/.test(loc)) return { cluster: "Tiruvallur / Gummidipoondi", branch: "ICICI Tiruvallur / Gummidipoondi", circle: "Thiruvallur" };
+  if (/poonamallee|thandalam|varadharajapuram|tiruverkadu|thiruverkadu|kundrathur|velappanchavadi|mangadu|saveetha/.test(loc)) return { cluster: "Poonamallee / Thandalam", branch: "ICICI Poonamallee", circle: "Chennai West" };
+  if (/porur|maduravoyal|vanagaram|nemilichery|nolambur|ramapuram|valasaravakkam|ranganathan|gerugambakkam|kovur/.test(loc)) return { cluster: "Porur / Maduravoyal", branch: "ICICI Porur", circle: "Chennai West" };
+  if (/ambattur|padi|korattur|pattabiram|thirumullaivoyal|madhavaram/.test(loc)) return { cluster: "Ambattur / Korattur", branch: "ICICI Ambattur / Padi", circle: "Chennai West" };
+  if (/tambaram|chrompet|chromepet|selaiyur|pallavaram|tirisulam|hastinapuram|peerkankaranai|sai leo|vandalur/.test(loc)) return { cluster: "Tambaram / GST", branch: "ICICI Tambaram / Chromepet", circle: "Chennai South" };
+  if (/velachery|pallikaranai|medavakkam|perungalathur|rathinamangalam/.test(loc)) return { cluster: "Velachery / Pallikaranai", branch: "ICICI Velachery", circle: "Chennai South" };
+  if (/adyar|kotturpuram|raja annamalaipuram|gandhi mandapam|sardar patel|taramani|tidel/.test(loc)) return { cluster: "Adyar / Kotturpuram", branch: "ICICI Adyar", circle: "Chennai South" };
+  if (/mylapore|mandaveli|royapettah|alwarpet|santhome/.test(loc)) return { cluster: "Mylapore / Royapettah", branch: "ICICI Mylapore", circle: "Chennai South" };
+  if (/k\.?k\.? nagar|ashok nagar|west k\.?k|kk nagar/.test(loc)) return { cluster: "K.K. Nagar / Ashok Nagar", branch: "ICICI K.K. Nagar", circle: "Chennai Central" };
+  if (/saidapet|guindy|nandanam|teynampet/.test(loc)) return { cluster: "Saidapet / Guindy", branch: "ICICI Guindy / Saidapet", circle: "Chennai Central" };
+  if (/anna nagar|mogappair|aminjikarai/.test(loc)) return { cluster: "Anna Nagar / Mogappair", branch: "ICICI Anna Nagar / Mogappair", circle: "Chennai Central" };
+  if (/nungambakkam|cathedral|gemini|college road/.test(loc)) return { cluster: "Nungambakkam", branch: "ICICI Nungambakkam", circle: "Chennai Central" };
+  if (/t\.?\s?nagar|pondy bazaar|panagal/.test(loc)) return { cluster: "T. Nagar", branch: "ICICI T. Nagar", circle: "Chennai Central" };
+  if (/kilpauk|vepery|purasawakkam|chetpet|kellys|otteri|perambur|nagappa/.test(loc)) return { cluster: "Kilpauk / Vepery", branch: "ICICI Kilpauk / Vepery", circle: "Chennai Central" };
+  if (/egmore|chetpet/.test(loc)) return { cluster: "Egmore", branch: "ICICI Egmore", circle: "Chennai Central" };
+  if (/royapuram|broadway|washermenpet|park town|george town|fraser|frazer|kamarajar salai|marina|chepauk/.test(loc)) return { cluster: "Broadway / Royapuram", branch: "ICICI Royapuram / Broadway", circle: "Chennai North" };
+  if (/arumbakkam|kodambakkam|vadapalani|virugambakkam|chrompet|meenambakkam/.test(loc)) return { cluster: "Vadapalani / Arumbakkam", branch: "ICICI Vadapalani / Arumbakkam", circle: "Chennai Central" };
+  if (/anna salai|omandurar|greams|thousand lights|gemini/.test(loc)) return { cluster: "Anna Salai", branch: "ICICI Anna Salai", circle: "Chennai Central" };
+  return { cluster: "Multi-locality / verify", branch: "Assign nearest via field RM", circle: "TBD" };
+}
+
+function leadRmType(score, segment) {
+  if (score >= 80) return "Circle Head + IBG-Edu RM (joint) · PB-RM shadow";
+  if (score >= 60) return segment === "D" ? "IBG-Edu + Healthcare RM" : "IBG-Edu RM · branch SM secondary";
+  if (score >= 40) return "Branch SM / RM-SME · transaction only";
+  return "Tag & revisit next cycle";
+}
+
+function firstProduct(inst, score) {
+  if (score < 40) return "—";
+  if (inst.segment === "D" && inst.hasHospital) return "Medical equipment finance demo + cashless empanelment review";
+  if (inst.segment === "A" && inst.multiCampus) return "Multi-campus fee dashboard (CFO-led)";
+  if (inst.segment === "A") return "Fee gateway + payroll audit";
+  if (inst.segment === "B" && score >= 70) return "Education loan campus desk + payroll";
+  if (inst.segment === "B") return "Fee gateway + education loan desk";
+  if (inst.segment === "C" && inst.ownership.includes("Aided")) return "Salary + trust corpus / endowment review";
+  if (inst.segment === "C") return "Fee gateway + alumni accounts";
+  if (inst.segment === "E") return "Multi-branch fee gateway + parent app + payroll";
+  return "Fee gateway + payroll";
+}
+
+function renderWeek4() {
+  const rows = INSTITUTIONS.map(inst => ({
+    ...inst,
+    score: totalScore(inst),
+    feeFlow: feeFlowCr(inst)
+  })).sort((a, b) => b.score - a.score).slice(0, 50);
+
+  // stats
+  const total = rows.length;
+  const eighty = rows.filter(r => r.score >= 80).length;
+  const sixty = rows.filter(r => r.score >= 60 && r.score < 80).length;
+  const totalFlow = rows.reduce((s, r) => s + r.feeFlow, 0);
+  document.getElementById("week4Stats").innerHTML = `
+    <div class="card" style="margin:0;background:var(--panel-2)"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px">Top 50 score 80+</div><div style="font-size:24px;font-weight:700;color:#6fe69a;margin-top:4px">${eighty}</div><div style="font-size:11px;color:var(--muted)">Joint Circle-Head + IBG-Edu cover</div></div>
+    <div class="card" style="margin:0;background:var(--panel-2)"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px">Score 60–79</div><div style="font-size:24px;font-weight:700;color:#f4d559;margin-top:4px">${sixty}</div><div style="font-size:11px;color:var(--muted)">IBG-Edu RM lead</div></div>
+    <div class="card" style="margin:0;background:var(--panel-2)"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px">Aggregate fee flow (top 50)</div><div style="font-size:24px;font-weight:700;color:var(--accent);margin-top:4px">₹${Math.round(totalFlow).toLocaleString("en-IN")} Cr</div><div style="font-size:11px;color:var(--muted)">Estimated annual</div></div>
+  `;
+
+  const tbody = document.getElementById("week4Body");
+  tbody.innerHTML = "";
+  rows.forEach((r, i) => {
+    const bc = branchCluster(r);
+    const rm = leadRmType(r.score, r.segment);
+    const fp = firstProduct(r, r.score);
+    const band = scoreBand(r.score);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${i + 1}</strong></td>
+      <td>
+        <div class="inst-name">${r.name}</div>
+        <div class="inst-group">${r.group || ""}</div>
+        <div class="inst-loc">${r.district} · ${r.location || ""}</div>
+      </td>
+      <td><span class="pill seg-${r.segment}">${r.segment}</span></td>
+      <td><span class="score-cell ${band.cls}">${r.score}</span></td>
+      <td style="font-size:12px"><strong>${bc.cluster}</strong></td>
+      <td style="font-size:12px">${bc.branch}</td>
+      <td style="font-size:12px">${bc.circle}</td>
+      <td style="font-size:12px">${rm}</td>
+      <td style="font-size:12px">${fp}</td>
+      <td class="num">${fmtCr(r.feeFlow)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderTop50() {
+  const rows = INSTITUTIONS.map(inst => ({
+    ...inst,
+    score: totalScore(inst),
+    feeFlow: feeFlowCr(inst)
+  })).sort((a, b) => b.score - a.score).slice(0, 50);
+  const tbody = document.getElementById("top50Body");
+  tbody.innerHTML = "";
+  rows.forEach((r, i) => {
+    const band = scoreBand(r.score);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${i + 1}</strong></td>
+      <td>
+        <div class="inst-name">${r.name}</div>
+        <div class="inst-group">${r.group || ""} · ${r.location || ""}</div>
+      </td>
+      <td><span class="pill seg-${r.segment}">${r.segment}</span></td>
+      <td>${r.district}</td>
+      <td class="num"><span class="score-cell ${band.cls}">${r.score}</span></td>
+      <td class="num">${fmtCr(r.feeFlow)}</td>
+      <td style="font-size:12px">${band.label}</td>
+      <td style="font-size:12px">${r.productAngle || ""}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderStats() {
+  const total = INSTITUTIONS.length;
+  const top = INSTITUTIONS.filter(i => totalScore(i) >= 80).length;
+  const beltFee = INSTITUTIONS.reduce((s, i) => s + feeFlowCr(i), 0);
+  document.getElementById("stats").innerHTML = `
+    <div class="s"><strong>${total}</strong>institutions</div>
+    <div class="s"><strong>${top}</strong>score 80+</div>
+    <div class="s"><strong>₹${Math.round(beltFee)} Cr</strong>est. annual fee flow</div>
+  `;
+}
+
+function renderWeightGrid() {
+  const grid = document.getElementById("weightGrid");
+  grid.innerHTML = "";
+  Object.keys(DEFAULT_WEIGHTS).forEach(k => {
+    const row = document.createElement("div");
+    row.style.display = "contents";
+    row.innerHTML = `
+      <label>${WEIGHT_LABELS[k]}</label>
+      <input type="range" min="0" max="30" step="1" value="${weights[k]}" data-w="${k}" />
+      <span class="pct" data-pct="${k}">${weights[k]}</span>
+      <span class="reset" data-reset="${k}" title="Reset this factor">↺</span>
+    `;
+    grid.appendChild(row);
+  });
+  updateWeightSum();
+  grid.querySelectorAll("input[type=range]").forEach(el => {
+    el.addEventListener("input", e => {
+      const k = e.target.dataset.w;
+      weights[k] = parseInt(e.target.value, 10);
+      document.querySelector(`[data-pct="${k}"]`).textContent = weights[k];
+      updateWeightSum();
+      renderMaster();
+      renderTop50();
+      renderWeek4();
+      renderStats();
+    });
+  });
+  grid.querySelectorAll("[data-reset]").forEach(el => {
+    el.addEventListener("click", e => {
+      const k = e.target.dataset.reset;
+      weights[k] = DEFAULT_WEIGHTS[k];
+      renderWeightGrid();
+      renderMaster();
+      renderTop50();
+      renderWeek4();
+      renderStats();
+    });
+  });
+}
+function updateWeightSum() {
+  const sum = Object.values(weights).reduce((a, b) => a + b, 0);
+  const el = document.getElementById("weightSum");
+  el.innerHTML = `Total weight: <strong style="color:var(--text)">${sum}</strong>. ` +
+    (sum === 100
+      ? "Weights sum to 100 — scores read directly as / 100."
+      : `<span style="color:#f4d559">Weights don't sum to 100 — scores are interpreted on a max of ${sum}. Reset to recover the standard scale.</span>`);
+}
+
+function renderInfluencerGrid() {
+  const grid = document.getElementById("influencerGrid");
+  grid.innerHTML = INFLUENCERS.map(i => `
+    <div style="padding:10px 14px;background:var(--panel-2);border-radius:6px;border:1px solid var(--line)">
+      <div style="font-weight:600;color:var(--text);font-size:13px;margin-bottom:4px">${i.role}</div>
+      <div style="font-size:12px;color:var(--muted)">${i.angle}</div>
+    </div>
+  `).join("");
+}
+
+function renderPitches() {
+  document.getElementById("pitchContent").innerHTML = PITCHES.map(p => `
+    <div class="card">
+      <div class="pitch-card">
+        <h4>${p.segment}</h4>
+        <div class="opener">"${p.opener}"</div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:13px">
+          ${p.points.map(x => `<li>${x}</li>`).join("")}
+        </ul>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderSources() {
+  document.getElementById("sourcesList").innerHTML = SOURCES.map(s => `
+    <li><span class="src-tag">${s.tag}</span><strong>${s.title}</strong> — <span style="color:var(--muted)">${s.note}</span></li>
+  `).join("");
+}
+
+function renderTimeline() {
+  document.getElementById("timeline").innerHTML = TIMELINE.map(t => `
+    <div class="step">
+      <h4>${t.week} — ${t.title}</h4>
+      <p>${t.body}</p>
+    </div>
+  `).join("");
+}
+
+function renderDistrictChecks() {
+  const wrap = document.getElementById("districtChecks");
+  wrap.innerHTML = DISTRICTS.map(d => `<span class="check on" data-d="${d}">${d}</span>`).join("");
+  wrap.querySelectorAll(".check").forEach(el => {
+    el.addEventListener("click", () => {
+      const d = el.dataset.d;
+      if (state.districts.has(d)) { state.districts.delete(d); el.classList.remove("on"); }
+      else { state.districts.add(d); el.classList.add("on"); }
+      renderMaster();
+    });
+  });
+}
+function renderSegmentChecks() {
+  const wrap = document.getElementById("segmentChecks");
+  wrap.innerHTML = SEGMENTS.map(s => `<span class="check on" data-s="${s.code}">${s.code} · ${s.name}</span>`).join("");
+  wrap.querySelectorAll(".check").forEach(el => {
+    el.addEventListener("click", () => {
+      const s = el.dataset.s;
+      if (state.segments.has(s)) { state.segments.delete(s); el.classList.remove("on"); }
+      else { state.segments.add(s); el.classList.add("on"); }
+      renderMaster();
+    });
+  });
+}
+
+/* CSV export */
+function downloadCsv() {
+  const rows = filteredSorted();
+  const cols = [
+    ["score", "Score"],
+    ["name", "Institution"],
+    ["group", "Group/Trust"],
+    ["segment", "Segment"],
+    ["category", "Category"],
+    ["district", "District"],
+    ["location", "Location"],
+    ["ownership", "Ownership"],
+    ["affiliation", "Affiliation"],
+    ["intake", "Approved intake"],
+    ["students", "Est. students"],
+    ["occupancy", "Est. occupancy %"],
+    ["avgFee", "Est. avg fee (₹)"],
+    ["feeFlow", "Est. fee flow (₹ Cr)"],
+    ["hasHostel", "Hostel"],
+    ["hasHospital", "Hospital"],
+    ["multiCampus", "Multi-campus"],
+    ["naac", "NAAC"],
+    ["nirf", "NIRF"],
+    ["autonomous", "Autonomous"],
+    ["productAngle", "Top product angle"],
+    ["notes", "Notes"]
+  ];
+  const esc = v => v == null ? "" : `"${String(v).replace(/"/g, '""')}"`;
+  let csv = cols.map(c => esc(c[1])).join(",") + "\n";
+  rows.forEach(r => {
+    csv += cols.map(c => esc(r[c[0]])).join(",") + "\n";
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "chennai-edu-belt-prospects.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* Event wiring */
+function bindEvents() {
+  document.querySelectorAll("nav.tabs button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("nav.tabs button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      const tab = b.dataset.tab;
+      document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("active", s.id === tab));
+    });
+  });
+  document.getElementById("searchBox").addEventListener("input", e => {
+    state.search = e.target.value;
+    renderMaster();
+  });
+  document.getElementById("ownershipFilter").addEventListener("change", e => {
+    state.ownership = e.target.value;
+    renderMaster();
+  });
+  document.getElementById("minScore").addEventListener("input", e => {
+    state.minScore = parseInt(e.target.value || "0", 10);
+    renderMaster();
+  });
+  document.getElementById("clearFilters").addEventListener("click", () => {
+    state.search = "";
+    state.districts = new Set(DISTRICTS);
+    state.segments = new Set(SEGMENTS.map(s => s.code));
+    state.ownership = "";
+    state.minScore = 0;
+    document.getElementById("searchBox").value = "";
+    document.getElementById("ownershipFilter").value = "";
+    document.getElementById("minScore").value = 0;
+    renderDistrictChecks();
+    renderSegmentChecks();
+    renderMaster();
+  });
+  document.getElementById("downloadCsv").addEventListener("click", downloadCsv);
+  document.getElementById("resetWeights").addEventListener("click", () => {
+    weights = { ...DEFAULT_WEIGHTS };
+    renderWeightGrid();
+    renderMaster();
+    renderTop50();
+    renderWeek4();
+    renderStats();
+  });
+  document.querySelectorAll("thead th[data-sort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      else { state.sortKey = k; state.sortDir = "desc"; }
+      document.querySelectorAll("thead th").forEach(x => x.classList.remove("sort-asc", "sort-desc"));
+      th.classList.add(state.sortDir === "asc" ? "sort-asc" : "sort-desc");
+      renderMaster();
+    });
+  });
+}
+
+/* Init */
+function init() {
+  renderDistrictChecks();
+  renderSegmentChecks();
+  renderWeightGrid();
+  renderInfluencerGrid();
+  renderPitches();
+  renderSources();
+  renderTimeline();
+  renderStats();
+  renderMaster();
+  renderTop50();
+  renderWeek4();
+  bindEvents();
+}
+init();
+</script>
+</body>
+</html>
